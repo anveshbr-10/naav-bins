@@ -60,7 +60,7 @@ function UserDrawer({ userId, vendors, onClose, onChanged }) {
   };
   return (
     <Sheet open={open} onOpenChange={(next) => { if (!next) close(); }}>
-      <SheetContent side="right" hideClose className="w-full sm:max-w-lg p-0 overflow-y-auto gap-0">
+      <SheetContent side="right" hideClose className="rows-in w-full sm:max-w-lg p-0 overflow-y-auto gap-0">
         <div className="p-6 border-b border-border flex items-start justify-between gap-4 sticky top-0 bg-background/95 backdrop-blur z-10">
           <div className="min-w-0">
             <SheetTitle className="text-xl font-bold text-foreground truncate">{u?.name || '—'}</SheetTitle>

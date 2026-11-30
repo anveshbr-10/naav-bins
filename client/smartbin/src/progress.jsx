@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
-import { Flame, Trophy, Target, Award, Loader2, CheckCircle2, Gift, Lock } from 'lucide-react';
+import { Flame, Trophy, Target, Award, CheckCircle2, Gift, Lock } from 'lucide-react';
+import { motion } from 'motion/react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { EASE_OUT, listVariants, itemVariants } from '@/lib/motion';
 import api, { apiErrorMessage, apiStatus } from './api';
 import { useI18n, tk } from './i18n';
 import { WASTE_BY_NAME } from './waste';
@@ -35,7 +39,7 @@ function Bar({ value, max, color = 'bg-green-600' }) {
   const pct = max ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className="h-2 bg-gray-100 rounded-full overflow-hidden" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-      <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${pct}%` }} />
+      <motion.div className={`h-full ${color} rounded-full`} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.7, ease: EASE_OUT }} />
     </div>
   );
 }
@@ -45,10 +49,14 @@ export function StreakAndRank({ progress }) {
   const { streak, rank, weekItems, weekPoints } = progress;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${streak.current ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-400'}`}>
+      <div className="lift bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+        <motion.div
+          className={`w-14 h-14 rounded-2xl flex items-center justify-center ${streak.current ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-400'}`}
+          animate={streak.current ? { scale: [1, 1.08, 1] } : undefined}
+          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2.4, ease: 'easeInOut' }}
+        >
           <Flame size={30} aria-hidden="true" />
-        </div>
+        </motion.div>
         <div className="min-w-0">
           <p className="text-sm text-gray-500 font-medium">{t('Daily streak')}</p>
           <p className="text-3xl font-extrabold text-gray-900">{t('{n} days', { n: streak.current })}</p>
@@ -58,7 +66,7 @@ export function StreakAndRank({ progress }) {
           </p>
         </div>
       </div>
-      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+      <div className="lift bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
         <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-blue-100 text-blue-700">
           <Trophy size={28} aria-hidden="true" />
         </div>
@@ -88,6 +96,7 @@ export function Challenges({ progress, onClaimed, onUnauthorized }) {
     setError(null);
     try {
       await api.post('/api/challenges/claim', { challengeId: c.id });
+      toast.success(t('+{n} pts', { n: c.bonus }), { description: challengeText(c, t) });
       onClaimed();
     } catch (err) {
       if (apiStatus(err) === 401) { onUnauthorized(); return; }
@@ -119,14 +128,17 @@ export function Challenges({ progress, onClaimed, onUnauthorized }) {
                 <CheckCircle2 size={14} aria-hidden="true" /> {t('+{n} pts', { n: c.bonus })}
               </span>
             ) : (
-              <button
+              <Button
+                size="sm"
+                variant={c.completed ? 'default' : 'secondary'}
                 onClick={() => claim(c)}
-                disabled={!c.completed || busy === c.id}
-                className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
+                disabled={!c.completed}
+                loading={busy === c.id}
+                className={`flex-shrink-0 font-bold ${c.completed ? 'animate-in zoom-in-95' : ''}`}
               >
-                {busy === c.id ? <Loader2 size={14} className="animate-spin" /> : <Gift size={14} aria-hidden="true" />}
+                {busy !== c.id && <Gift size={14} aria-hidden="true" />}
                 {c.completed ? t('Claim +{n}', { n: c.bonus }) : t('+{n} pts', { n: c.bonus })}
-              </button>
+              </Button>
             )}
           </li>
         ))}
@@ -144,11 +156,11 @@ export function Badges({ badges }) {
         <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2"><Award size={20} className="text-amber-600" aria-hidden="true" /> {t('Badges')}</h3>
         <p className="text-xs text-gray-500">{t('{n} of {total} earned', { n: earned, total: badges.length })}</p>
       </div>
-      <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+      <motion.ul variants={listVariants} initial="initial" whileInView="animate" viewport={{ once: true }} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
         {badges.map((b) => {
           const info = BADGE_INFO[b.id] || { icon: '🏅', name: b.id, desc: '' };
           return (
-            <li key={b.id} className={`rounded-xl p-3 border flex flex-col ${b.earned ? 'border-amber-200 bg-amber-50' : 'border-gray-100 bg-gray-50'}`} title={t(info.desc)}>
+            <motion.li variants={itemVariants} key={b.id} className={`lift rounded-xl p-3 border flex flex-col ${b.earned ? 'border-amber-200 bg-amber-50' : 'border-gray-100 bg-gray-50'}`} title={t(info.desc)}>
               <div className="flex items-start justify-between gap-2">
                 <span className={`text-2xl leading-none ${b.earned ? '' : 'grayscale opacity-50'}`} aria-hidden="true">{info.icon}</span>
                 {b.earned
@@ -163,10 +175,10 @@ export function Badges({ badges }) {
                   <p className="mt-1 text-[11px] text-gray-500 tabular-nums">{b.progress}/{b.target}</p>
                 </div>
               )}
-            </li>
+            </motion.li>
           );
         })}
-      </ul>
+      </motion.ul>
     </div>
   );
 }

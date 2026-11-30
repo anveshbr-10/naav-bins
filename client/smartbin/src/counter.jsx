@@ -7,6 +7,11 @@ import api, { apiErrorMessage, apiStatus } from './api';
 import { useAuth } from './authContext';
 import { useI18n, tk, localized } from './i18n';
 import { formatDateTime } from './format';
+import { motion, AnimatePresence } from 'motion/react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EASE_OUT, listVariants, itemVariants } from '@/lib/motion';
 
 const PAY_STATUS_LABEL = {
   Pending: tk('Waiting'), Completed: tk('Paid'), Expired: tk('Expired'), Cancelled: tk('Cancelled'), Refunded: tk('Refunded'),
@@ -92,7 +97,13 @@ function QrScan({ onCode, onClose }) {
       : null;
 
   return (
-    <div className="mt-4 rounded-2xl border border-gray-200 bg-white overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      exit={{ opacity: 0, height: 0, transition: { duration: 0.25, ease: EASE_OUT } }}
+      transition={{ duration: 0.3, ease: EASE_OUT }}
+      className="rounded-2xl border border-gray-200 bg-white overflow-hidden"
+    >
       {status !== 'unsupported' && (
         <div className="relative bg-black min-h-[240px]">
           <div id="counter-qr" className="w-full" />
@@ -110,14 +121,13 @@ function QrScan({ onCode, onClose }) {
         {photoError && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg p-3">{t(photoError)}</p>}
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={photoBusy}
-            className="py-2.5 rounded-xl text-sm font-bold border border-green-600 text-green-700 hover:bg-green-50 disabled:opacity-60 flex items-center justify-center gap-2">
-            {photoBusy ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} aria-hidden="true" />} {t('Scan from photo')}
-          </button>
-          <button type="button" onClick={onClose} className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">{t('Close camera')}</button>
+          <Button type="button" variant="outline" onClick={() => fileRef.current?.click()} loading={photoBusy} className="h-11 font-bold text-primary border-primary/60">
+            {!photoBusy && <Camera size={16} aria-hidden="true" />} {t('Scan from photo')}
+          </Button>
+          <Button type="button" variant="secondary" onClick={onClose} className="h-11 font-bold">{t('Close camera')}</Button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -179,6 +189,7 @@ export default function Counter() {
       const res = await api.post(`/api/counter/payment/${encodeURIComponent(payment.code)}/confirm`);
       setPayment({ ...payment, ...res.data.payment, status: 'Completed' });
       setState('claimed');
+      toast.success(t('Paid. ₹{n} was taken from the student\'s campus wallet.', { n: payment.amount_inr }));
       loadMe();
     } catch (err) {
       if (handleAuth(err)) return;
@@ -206,12 +217,24 @@ export default function Counter() {
 
         {meError && <p role="alert" className="mb-4 text-sm text-red-600 bg-red-50 rounded-lg p-3">{meError}</p>}
 
-        {!scanning && (
-          <button onClick={() => { setScanning(true); setError(null); }} className="w-full py-4 rounded-2xl text-lg font-bold bg-green-600 text-white hover:bg-green-700 shadow-sm flex items-center justify-center gap-2">
-            <ScanQrCode size={22} aria-hidden="true" /> {t('Scan the student\'s QR')}
-          </button>
-        )}
-        {scanning && <QrScan onCode={onScanned} onClose={() => setScanning(false)} />}
+        {/* The scan button and the camera panel swap with a fade, in both directions. */}
+        <AnimatePresence mode="wait" initial={false}>
+          {scanning ? (
+            <QrScan key="camera" onCode={onScanned} onClose={() => setScanning(false)} />
+          ) : (
+            <motion.div
+              key="scan-button"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
+            >
+              <Button size="lg" onClick={() => { setScanning(true); setError(null); }} className="w-full h-14 rounded-2xl text-lg font-bold shadow-sm hover:-translate-y-0.5 transition-[background-color,transform]">
+                <ScanQrCode size={22} aria-hidden="true" /> {t('Scan the student\'s QR')}
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <p className="mt-5 mb-2 text-xs font-semibold text-gray-500 text-center">{t('or type the code')}</p>
         <form onSubmit={lookup} className="flex gap-2">
@@ -224,20 +247,29 @@ export default function Counter() {
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            className="flex-1 p-3 rounded-xl border border-gray-300 bg-white font-mono text-lg tracking-wider uppercase focus:ring-2 focus:ring-green-500 outline-none"
+            className="flex-1 h-12 px-3 rounded-xl border border-input bg-background text-foreground font-mono text-lg tracking-wider uppercase shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-          <button type="submit" disabled={!normalized || state === 'looking'} className="px-5 rounded-xl bg-green-600 text-white font-bold hover:bg-green-700 disabled:opacity-50 flex items-center gap-2">
-            {state === 'looking' ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} aria-hidden="true" />}
+          <Button type="submit" disabled={!normalized} loading={state === 'looking'} className="h-12 px-5 font-bold">
+            {state !== 'looking' && <Search size={18} aria-hidden="true" />}
             <span className="hidden sm:inline">{t('Check')}</span>
-          </button>
+          </Button>
         </form>
 
         {error && <p role="alert" className="mt-4 text-sm text-red-600 bg-red-50 rounded-lg p-3">{error}</p>}
 
+        {state === 'looking' && !payment && <Skeleton className="mt-6 h-40 rounded-2xl" />}
+        <AnimatePresence mode="wait">
         {payment && (
-          <div className={`mt-6 rounded-2xl border p-6 bg-white ${payable ? 'border-green-300' : 'border-gray-200'}`}>
+          <motion.div
+            key={payment.code}
+            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: EASE_OUT }}
+            className={`mt-6 rounded-2xl border p-6 bg-white transition-colors duration-300 ${state === 'claimed' ? 'border-green-500 ring-2 ring-green-500/30' : payable ? 'border-green-300' : 'border-gray-200'}`}
+          >
             <div className="flex items-start gap-3">
-              {state === 'claimed' ? <CheckCircle2 className="text-green-600 flex-shrink-0" size={28} aria-hidden="true" />
+              {state === 'claimed' ? <motion.span initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }} className="flex-shrink-0"><CheckCircle2 className="text-green-600" size={28} aria-hidden="true" /></motion.span>
                 : payable ? <IndianRupee className="text-green-600 flex-shrink-0" size={28} aria-hidden="true" />
                   : <XCircle className="text-red-500 flex-shrink-0" size={28} aria-hidden="true" />}
               <div className="min-w-0">
@@ -257,13 +289,14 @@ export default function Counter() {
               </div>
             </div>
             {payable && state !== 'claimed' && (
-              <button onClick={confirmPayment} disabled={state === 'claiming'} className="mt-5 w-full py-3 rounded-xl font-bold bg-green-600 text-white hover:bg-green-700 disabled:opacity-60 flex items-center justify-center gap-2">
-                {state === 'claiming' && <Loader2 size={18} className="animate-spin" />} {t('Confirm ₹{n} received', { n: payment.amount_inr })}
-              </button>
+              <Button size="lg" onClick={confirmPayment} loading={state === 'claiming'} className="mt-5 w-full font-bold">
+                {t('Confirm ₹{n} received', { n: payment.amount_inr })}
+              </Button>
             )}
             {state === 'claimed' && <p role="status" className="mt-4 text-sm font-semibold text-green-700">{t('Paid. ₹{n} was taken from the student\'s campus wallet.', { n: payment.amount_inr })}</p>}
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         {me && (
           <div className="mt-8">
@@ -274,17 +307,17 @@ export default function Counter() {
                 : t('₹{n} today', { n: me.paymentsInr })}
             </p>
             {(me.payments || []).length === 0 ? <p className="text-sm text-gray-400">{t('No payments yet today.')}</p> : (
-            <ul className="divide-y divide-gray-100 border border-gray-100 rounded-xl bg-white">
+            <motion.ul variants={listVariants} initial="initial" animate="animate" className="divide-y divide-gray-100 border border-gray-100 rounded-xl bg-white overflow-hidden">
               {me.payments.map((p) => (
-                <li key={p.code} className="p-3 flex justify-between gap-3 text-sm">
+                <motion.li layout variants={itemVariants} key={p.code} className="p-3 flex justify-between gap-3 text-sm transition-colors hover:bg-gray-50">
                   <div className="min-w-0">
                     <p className="font-semibold text-gray-800">₹{p.amount_inr}</p>
                     <p className="text-xs text-gray-500 font-mono">{p.code} · {p.userName || t('a student')}</p>
                   </div>
                   <span className="text-xs text-gray-500 flex-shrink-0">{formatDateTime(p.completed_at)}</span>
-                </li>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
             )}
           </div>
         )}

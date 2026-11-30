@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Plus, Pencil, Download, Store, MapPin, Users, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Download, Store, MapPin, Users } from 'lucide-react';
 import api, { apiErrorMessage } from '../api';
 import { useI18n, tk, localized } from '../i18n';
 import { formatCount, formatInr } from '../format';
 import { useAdminData, useAuthErrorHandler } from './useAdminApi';
-import { Panel, Loading, LoadError, Modal, Pill, inputClass, buttonPrimary, buttonGhost } from './ui';
+import { Switch } from '@/components/ui/switch';
+import { Button } from '@/components/ui/button';
+import { Field, Panel, Loading, LoadError, Modal, Pill, inputClass, buttonPrimary, buttonGhost } from './ui';
 
 const VENDOR_CATEGORIES = [
   { id: 'canteen', label: tk('Canteen') },
@@ -62,58 +64,49 @@ function VendorForm({ vendor, onClose, onSaved }) {
 
   return (
     <Modal title={isNew ? t('Add a counter') : t('Edit {name}', { name: vendor.name })} onClose={onClose} busy={busy}>
-      <form onSubmit={save} className="space-y-3 text-sm">
+      <form onSubmit={save} className="space-y-4 text-sm">
         {isNew && (
-          <label className="block">
-            <span className="font-semibold text-slate-700">{t('Vendor ID')}</span>
+          <Field label={t('Vendor ID')} hint={t('Lowercase letters, numbers and dashes. Cannot be changed later.')}>
             <input className={inputClass} value={form.id} onChange={set('id')} placeholder="night-canteen" required pattern="[a-z0-9\-]{2,40}" />
-            <span className="text-xs text-slate-500">{t('Lowercase letters, numbers and dashes. Cannot be changed later.')}</span>
-          </label>
+          </Field>
         )}
-        <label className="block">
-          <span className="font-semibold text-slate-700">{t('Name')}</span>
+        <Field label={t('Name')}>
           <input className={inputClass} value={form.name} onChange={set('name')} required minLength={2} maxLength={80} />
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block">
-            <span className="font-semibold text-slate-700">{t('Name in Kannada')}</span>
-            <input className={inputClass} value={form.kn} onChange={set('kn')} maxLength={80} />
-          </label>
-          <label className="block">
-            <span className="font-semibold text-slate-700">{t('Name in Hindi')}</span>
-            <input className={inputClass} value={form.hi} onChange={set('hi')} maxLength={80} />
-          </label>
+        </Field>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label={t('Name in Kannada')}>
+            <input className={inputClass} value={form.kn} onChange={set('kn')} maxLength={80} lang="kn" />
+          </Field>
+          <Field label={t('Name in Hindi')}>
+            <input className={inputClass} value={form.hi} onChange={set('hi')} maxLength={80} lang="hi" />
+          </Field>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block">
-            <span className="font-semibold text-slate-700">{t('Category')}</span>
-            <select className={inputClass} value={form.category} onChange={set('category')}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label={t('Category')}>
+            <select className={`${inputClass} cursor-pointer`} value={form.category} onChange={set('category')}>
               {VENDOR_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(c.label)}</option>)}
             </select>
-          </label>
+          </Field>
+          <Field label={t('Location')}>
+            <input className={inputClass} value={form.location} onChange={set('location')} maxLength={120} />
+          </Field>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="font-semibold text-slate-700">{t('Max per payment (₹)')}</span>
-              <input type="number" min="1" max="100000" step="1" className={inputClass} value={form.maxTxnInr} onChange={set('maxTxnInr')} required />
-            </label>
-            <label className="block">
-              <span className="font-semibold text-slate-700">{t('Daily payment limit (₹)')}</span>
-              <input type="number" min="1" max="10000000" step="1" className={inputClass} value={form.dailyLimitInr} onChange={set('dailyLimitInr')} required />
-            </label>
-          </div>
-        <label className="block">
-          <span className="font-semibold text-slate-700">{t('Location')}</span>
-          <input className={inputClass} value={form.location} onChange={set('location')} maxLength={120} />
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className="w-5 h-5 accent-indigo-600" checked={form.active} onChange={set('active')} />
-          <span className="font-semibold text-slate-700">{t('Counter is open (students can pay here, staff can confirm payments)')}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label={t('Max per payment (₹)')}>
+            <input type="number" min="1" max="100000" step="1" className={`${inputClass} tabular-nums`} value={form.maxTxnInr} onChange={set('maxTxnInr')} required />
+          </Field>
+          <Field label={t('Daily payment limit (₹)')}>
+            <input type="number" min="1" max="10000000" step="1" className={`${inputClass} tabular-nums`} value={form.dailyLimitInr} onChange={set('dailyLimitInr')} required />
+          </Field>
+        </div>
+        <label className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-3 cursor-pointer transition-colors hover:bg-muted">
+          <span className="font-semibold text-foreground leading-snug">{t('Counter is open (students can pay here, staff can confirm payments)')}</span>
+          <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
         </label>
         {error && <p role="alert" className="text-red-600 bg-red-50 rounded-lg p-3">{error}</p>}
-        <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} disabled={busy} className={buttonGhost}>{t('Cancel')}</button>
-          <button type="submit" disabled={busy} className={buttonPrimary}>{busy && <Loader2 size={14} className="animate-spin" />} {t('Save')}</button>
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t border-border">
+          <Button type="button" variant="outline" onClick={onClose} disabled={busy} className="sm:min-w-24">{t('Cancel')}</Button>
+          <Button type="submit" loading={busy} className="sm:min-w-24 font-bold">{t('Save')}</Button>
         </div>
       </form>
     </Modal>
@@ -163,7 +156,7 @@ export default function VendorsPanel({ days }) {
       {data && (
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           {vendors.map((v) => (
-            <div key={v.id} className={`border rounded-2xl p-5 ${v.active ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50 opacity-80'}`}>
+            <div key={v.id} className={`row-in lift border rounded-2xl p-5 ${v.active ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50 opacity-80'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-bold text-slate-800 flex items-center gap-2"><Store size={16} aria-hidden="true" /> {localized(v, 'name', lang)}</p>

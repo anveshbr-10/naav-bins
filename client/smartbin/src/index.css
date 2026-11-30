@@ -88,6 +88,9 @@ html.dark {
 }
 
 @layer base {
+  /* Default border colour follows the theme (Tailwind's default is a fixed light grey, which
+     shows as a bright outline on dialogs and cards in dark mode). */
+  *, ::before, ::after { border-color: hsl(var(--sh-border)); }
   html { -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -159,6 +162,46 @@ html:not(.dark) .hover\:text-green-700:hover { color: var(--brand-text); }
 html.dark .skeleton-shimmer::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .05), transparent); }
 
 html { scroll-behavior: smooth; }
+
+/* Every button and link eases its colour changes, and buttons give a small press on tap/click.
+   Lives in the base layer, so a page's own `transition-*` classes still win. `scale` (not
+   `transform`) is used for the press so it never fights a button's own translate classes. */
+@layer base {
+  button, a, [role="button"], select, summary {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  button:not(:disabled):active, [role="button"]:active { scale: 0.97; }
+  .leaflet-container button:active, .leaflet-container a:active { scale: none; }
+}
+
+/* Messages and alerts ease in instead of popping into place. */
+[role="alert"] { animation: alert-in 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes alert-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* Cards that respond to hover with a slight lift. */
+/* Rows arriving in a data list (admin tables, lists, card grids, settings grids) cascade in when
+   they mount, so a list never pops in all at once after its data loads. Only new rows animate. */
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in) {
+  animation: row-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.24s;
+}
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(1) { animation-delay: 0s; }
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(2) { animation-delay: 0.03s; }
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(3) { animation-delay: 0.06s; }
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(4) { animation-delay: 0.09s; }
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(5) { animation-delay: 0.12s; }
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(6) { animation-delay: 0.15s; }
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(7) { animation-delay: 0.18s; }
+.rows-in :is(tbody > tr, ul > li, ol > li, .grid > *, .row-in):nth-child(8) { animation-delay: 0.21s; }
+@keyframes row-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: none; } }
+
+/* Uses `translate` (not `transform`) so it still works on elements that motion animates in,
+   which keep an inline `transform` style afterwards. */
+.lift { transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease; }
+.lift:hover { translate: 0 -2px; box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.18); }
+@media (hover: none) { .lift:hover { translate: none; } }
 
 /* Light/dark switch: a gentle cross-fade of the whole page (see ThemeProvider). */
 ::view-transition-old(root),

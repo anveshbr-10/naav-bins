@@ -7,6 +7,12 @@ import {
     AlertCircle, Lightbulb, Target, Eye, Users, Trash2, Trophy, Mail, Phone, MapPin, ArrowRight, Leaf, CheckCircle2, XCircle,
 } from 'lucide-react';
 import useImpactStats from './useImpactStats';
+import { motion } from 'motion/react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Reveal } from '@/components/Motion';
+import { pageVariants } from '@/lib/motion';
+import { prefetchRoute } from './routes';
 import { formatCo2, formatCount, formatInr, formatKg } from './format';
 
 export default function About() {
@@ -39,6 +45,7 @@ export default function About() {
             const data = await res.json();
             if (data.success) {
                 setFormNotice({ type: 'success', text: t('Message sent. We will get back to you soon.') });
+                toast.success(t('Message sent. We will get back to you soon.'));
                 e.target.reset();
             } else {
                 setFormNotice({ type: 'error', text: t('Your message could not be sent. Please try again.') });
@@ -50,39 +57,39 @@ export default function About() {
         }
     };
 
-    const field = 'w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition bg-slate-50';
+    const field = 'w-full p-3 border border-input rounded-xl bg-background text-foreground shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60';
 
     return (
         <AppShell>
         <div className="pb-16">
             <div className="bg-gradient-to-br from-green-600 to-emerald-800 text-white py-16 sm:py-20 px-4 text-center rounded-b-[2rem] sm:rounded-b-[3rem] shadow-xl relative">
-                <div className="max-w-3xl mx-auto">
+                <motion.div variants={pageVariants} initial="initial" animate="animate" className="max-w-3xl mx-auto">
                     <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-6 tracking-tight">{t('Revolutionizing waste management')}</h1>
                     <p className="text-lg md:text-xl text-green-50 leading-relaxed opacity-90">
                         {t('{brand} is an AI-powered platform that transforms how campuses and cities handle waste. By combining machine learning with a rewarding incentive system, we make recycling not just a responsibility, but a rewarding habit.', { brand: BRAND_NAME })}
                     </p>
-                </div>
+                </motion.div>
             </div>
 
             <div className="max-w-6xl mx-auto px-4 mt-12 space-y-16">
-                <div className="grid md:grid-cols-2 gap-8">
-                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-red-100 hover:shadow-md transition">
+                <Reveal className="grid md:grid-cols-2 gap-8">
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-red-100 lift">
                         <div className="bg-red-100 w-14 h-14 rounded-xl flex items-center justify-center mb-6"><AlertCircle className="text-red-500 w-7 h-7" /></div>
                         <h3 className="text-2xl font-bold text-slate-800 mb-3">{t('The problem')}</h3>
                         <p className="text-slate-600 leading-relaxed">
                             {t('Every day, tons of recyclable waste end up in landfills simply because it is not segregated at the source. Ordinary bins offer no guidance or motivation, so dry, wet and sanitary waste get mixed and cannot be recycled.')}
                         </p>
                     </div>
-                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-emerald-100 hover:shadow-md transition">
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-emerald-100 lift">
                         <div className="bg-emerald-100 w-14 h-14 rounded-xl flex items-center justify-center mb-6"><Lightbulb className="text-emerald-600 w-7 h-7" /></div>
                         <h3 className="text-2xl font-bold text-slate-800 mb-3">{t('Our solution')}</h3>
                         <p className="text-slate-600 leading-relaxed">
                             {t('Every {brand} bin carries a secure QR code. Users scan it at the bin, show their item to the phone camera, and our AI identifies it as Plastic, Metal, Paper / Cardboard, Glass, Organic or Other Trash, then tells them which BBMP stream and bin it belongs in. Each correctly sorted item earns campus credits.', { brand: BRAND_NAME })}
                         </p>
                     </div>
-                </div>
+                </Reveal>
 
-                <div className="bg-emerald-900 rounded-3xl p-8 md:p-12 text-white shadow-2xl relative overflow-hidden">
+                <Reveal className="bg-emerald-900 rounded-3xl p-8 md:p-12 text-white shadow-2xl relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-700 rounded-full blur-3xl opacity-30 -mr-20 -mt-20"></div>
                     <div className="grid md:grid-cols-2 gap-12 relative z-10">
                         <div>
@@ -98,9 +105,9 @@ export default function About() {
                             </p>
                         </div>
                     </div>
-                </div>
+                </Reveal>
 
-                <div>
+                <Reveal>
                     <h2 className="text-center text-3xl font-bold text-slate-800 mb-2">{t('Our impact so far')}</h2>
                     <p className="text-center text-sm text-slate-500 mb-10">
                         {statsStatus === 'error'
@@ -114,7 +121,7 @@ export default function About() {
                             { icon: <Leaf className="text-green-600 w-10 h-10" />, value: show((s) => formatCo2(s.co2Kg)), label: t('CO₂ saved (est.)') },
                             { icon: <Trophy className="text-yellow-500 w-10 h-10" />, value: show((s) => formatInr(s.rewardsIssued)), label: t('Rewards earned') },
                         ].map((c) => (
-                            <div key={c.label} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center">
+                            <div key={c.label} className="lift bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center">
                                 <div className="flex justify-center mb-4">{c.icon}</div>
                                 <h4 className="text-3xl md:text-4xl font-extrabold text-slate-800 mb-2">{c.value}</h4>
                                 <p className="text-slate-500 font-medium uppercase tracking-wide text-sm">{c.label}</p>
@@ -122,17 +129,15 @@ export default function About() {
                             </div>
                         ))}
                     </div>
-                </div>
+                </Reveal>
 
-                <div className="text-center pb-12 border-b border-slate-200">
+                <Reveal className="text-center pb-12 border-b border-slate-200">
                     <h2 className="text-2xl font-bold text-slate-800 mb-6">{t('Ready to make a difference?')}</h2>
-                    <button
-                        onClick={() => navigate('/register')}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-10 rounded-full shadow-lg transition transform hover:-translate-y-1 hover:shadow-emerald-500/30 flex items-center gap-2 mx-auto"
-                    >
-                        {t('Join the movement')} <ArrowRight size={20} />
-                    </button>
-                </div>
+                    <Button size="lg" shape="pill" onClick={() => navigate('/register')} onMouseEnter={() => prefetchRoute('/register')}
+                        className="group mx-auto h-14 px-10 font-bold shadow-lg hover:-translate-y-0.5 hover:shadow-xl transition-[background-color,transform,box-shadow]">
+                        {t('Join the movement')} <ArrowRight size={20} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+                    </Button>
+                </Reveal>
             </div>
 
             <div id="contact" className="max-w-5xl mx-auto px-4 mt-16 scroll-mt-8">
@@ -198,13 +203,9 @@ export default function About() {
                                     {formNotice.text}
                                 </p>
                             )}
-                            <button
-                                type="submit"
-                                disabled={isSending}
-                                className={`font-bold py-3 px-8 rounded-xl transition w-full md:w-auto flex items-center justify-center gap-2 text-white ${isSending ? 'bg-emerald-600/60 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'}`}
-                            >
+                            <Button type="submit" size="lg" loading={isSending} className="w-full md:w-auto px-8 font-bold">
                                 {isSending ? t('Sending…') : t('Send message')}
-                            </button>
+                            </Button>
                         </form>
                     </div>
                 </div>

@@ -99,7 +99,7 @@ export default function AdminConsole() {
           <>
             {(overview.status === 'error' || ops.status === 'error') && <LoadError onRetry={refresh} />}
             {(o || totals) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rows-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Stat icon={Gauge} tint="bg-indigo-50 text-indigo-600" label={t('Bins active')}
                   value={totals ? `${totals.active}/${totals.bins}` : '…'} note={totals ? t('{n} at 80%+ full', { n: totals.nearlyFull }) : ''} />
                 <Stat icon={Trash2} tint="bg-green-50 text-green-600" label={t('Items · last {n} days', { n: days })}

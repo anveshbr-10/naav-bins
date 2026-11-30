@@ -12,9 +12,13 @@ import { useTheme } from './themeContext';
 import { WASTE_TYPES, WASTE_BY_NAME, STREAMS, streamOf } from './waste';
 import { StreakAndRank, Challenges, Badges } from './progress';
 import {
-  Wallet, Leaf, LogOut, History, MapPin, ScanQrCode, RefreshCw, Loader2, TreePine,
+  Wallet, Leaf, LogOut, History, MapPin, ScanQrCode, RefreshCw, TreePine,
   WifiOff, Map as MapIcon, Users, Scale, AlertTriangle, Store, Sparkles, ArrowRight,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Reveal, Stagger, StaggerItem, CountUp, AnimatedBar } from '@/components/Motion';
+import { prefetchProps } from './routes';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 // Department + hostel, for campus leagues. Shown until both are chosen.
@@ -45,7 +49,7 @@ function TeamSetup({ user, onSaved }) {
   };
 
   const options = (kind) => (groups || []).filter((g) => g.kind === kind);
-  const select = 'w-full p-3 rounded-xl border border-gray-300 bg-white text-gray-800 focus:ring-2 focus:ring-green-500 outline-none';
+  const select = 'w-full h-12 px-3 rounded-xl border border-input bg-background text-foreground shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   return (
     <form onSubmit={save} className="bg-gradient-to-br from-green-50 to-white border border-green-200 rounded-2xl p-5 sm:p-6 mb-8">
       <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2"><Users size={20} className="text-green-700" aria-hidden="true" /> {t('Join your campus team')}</h2>
@@ -66,9 +70,9 @@ function TeamSetup({ user, onSaved }) {
           </select>
         </label>
         <div className="flex items-end">
-          <button type="submit" disabled={saving || (!department && !hostel)} className="w-full py-3 rounded-xl font-bold bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 flex items-center justify-center gap-2">
-            {saving && <Loader2 size={16} className="animate-spin" />} {t('Save')}
-          </button>
+          <Button type="submit" size="lg" disabled={!department && !hostel} loading={saving} className="w-full font-bold">
+            {t('Save')}
+          </Button>
         </div>
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
@@ -142,10 +146,23 @@ export default function Dashboard() {
   if (loadState === 'loading') {
     return (
       <AppShell footer={false}>
-        <div role="status" className="flex flex-col py-32 items-center justify-center gap-3 text-gray-600 px-4 text-center">
-          <Loader2 className="animate-spin text-green-600" size={40} aria-hidden="true" />
-          <p className="font-bold text-xl">{t('Loading your dashboard…')}</p>
-          <p className="text-sm text-gray-500">{t('The server may take up to 30 seconds to wake up.')}</p>
+        <div role="status" aria-label={t('Loading your dashboard…')} className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-64 rounded-lg" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 rounded-2xl" />)}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Skeleton className="h-16 rounded-2xl" />
+            <Skeleton className="h-16 rounded-2xl" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Skeleton className="h-72 rounded-2xl" />
+            <Skeleton className="h-72 rounded-2xl" />
+          </div>
+          <p className="text-sm text-muted-foreground text-center">{t('The server may take up to 30 seconds to wake up.')}</p>
         </div>
       </AppShell>
     );
@@ -165,13 +182,13 @@ export default function Dashboard() {
         </p>
         <div className="flex gap-3">
           {!missing && (
-            <button onClick={retry} className="flex items-center gap-2 bg-green-600 text-white px-5 py-3 rounded-xl font-bold hover:bg-green-700">
-              <RefreshCw size={18} /> {t('Try again')}
-            </button>
+            <Button size="lg" onClick={retry} className="font-bold">
+              <RefreshCw size={18} aria-hidden="true" /> {t('Try again')}
+            </Button>
           )}
-          <button onClick={goToLogin} className="flex items-center gap-2 bg-gray-100 text-gray-700 px-5 py-3 rounded-xl font-bold hover:bg-gray-200">
-            <LogOut size={18} /> {t('Log out')}
-          </button>
+          <Button size="lg" variant="secondary" onClick={goToLogin} className="font-bold">
+            <LogOut size={18} aria-hidden="true" /> {t('Log out')}
+          </Button>
         </div>
       </div>
       </AppShell>
@@ -207,10 +224,10 @@ export default function Dashboard() {
     <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
 
       {/* HEADER */}
-      <div className="mb-6 sm:mb-8">
+      <Reveal className="mb-6 sm:mb-8">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{t('Hello, {name}!', { name: user.name })}</h1>
         <p className="text-gray-500">{t('Your impact and rewards at a glance.')}</p>
-      </div>
+      </Reveal>
 
       {user.is_blocked && (
         <div role="alert" className="mb-6 flex items-start gap-3 bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4">
@@ -223,7 +240,7 @@ export default function Dashboard() {
 
       {/* WALLET: Eco-Points (coins) -> redeem into rupees -> spend only at campus counters */}
       {wallet && (
-        <section aria-label={t('Your wallet')} className="mb-8 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <Reveal as="section" delay={0.05} aria-label={t('Your wallet')} className="mb-8 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-100">
             {/* Eco-Points (coins) */}
             <div className="p-6 flex flex-col">
@@ -231,13 +248,12 @@ export default function Dashboard() {
                 <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><Leaf size={16} aria-hidden="true" /></span>
                 {t('Eco-Points')}
               </p>
-              <p className="mt-3 text-4xl font-extrabold text-gray-900 leading-none">{wallet.points.toLocaleString('en-IN')}</p>
+              <p className="mt-3 text-4xl font-extrabold text-gray-900 leading-none"><CountUp value={wallet.points} /></p>
               <p className="mt-2 text-sm text-gray-500">{t('Worth ₹{n} · {rate} Eco-Points = ₹1', { n: wallet.redeemableInr, rate: wallet.pointsPerRupee })}</p>
               <div className="mt-auto pt-5">
-                <button onClick={() => setConvertOpen(true)} disabled={wallet.redeemableInr < 1}
-                  className="w-full py-2.5 rounded-xl font-bold bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 inline-flex items-center justify-center gap-2">
-                  {t('Redeem to wallet')} <ArrowRight size={16} aria-hidden="true" />
-                </button>
+                <Button onClick={() => setConvertOpen(true)} disabled={wallet.redeemableInr < 1} className="group w-full h-11 font-bold">
+                  {t('Redeem to wallet')} <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+                </Button>
                 {wallet.redeemableInr < 1 && <p className="text-xs text-gray-500 mt-2 text-center">{t('Collect {n} Eco-Points to redeem ₹1.', { n: wallet.pointsPerRupee })}</p>}
               </div>
             </div>
@@ -248,12 +264,12 @@ export default function Dashboard() {
                 <span className="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><Wallet size={16} aria-hidden="true" /></span>
                 {t('Campus wallet')}
               </p>
-              <p className="mt-3 text-4xl font-extrabold text-gray-900 leading-none">₹{wallet.inr}</p>
+              <p className="mt-3 text-4xl font-extrabold text-gray-900 leading-none">₹<CountUp value={wallet.inr} /></p>
               <p className="mt-2 text-sm text-gray-500">{t('Spend only at campus counters.')}</p>
               <div className="mt-auto pt-5">
-                <button onClick={() => setPayOpen(true)} className="w-full py-2.5 rounded-xl font-bold bg-green-600 text-white hover:bg-green-700 inline-flex items-center justify-center gap-2">
+                <Button onClick={() => setPayOpen(true)} className="w-full h-11 font-bold">
                   <Store size={16} aria-hidden="true" /> {t('Pay at counter')}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -280,9 +296,7 @@ export default function Dashboard() {
                 <span className="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">+{cashback.pending}</span>
               </p>
               <div className="flex-1 min-w-0">
-                <div className="h-2 bg-gray-100 rounded-full overflow-hidden" aria-hidden="true">
-                  <div className="h-full bg-amber-400 rounded-full transition-all" style={{ width: `${Math.min(100, (cashback.cycleItems / cashback.nextMilestone) * 100)}%` }} />
-                </div>
+                <AnimatedBar percent={(cashback.cycleItems / cashback.nextMilestone) * 100} barClassName="bg-amber-400" />
               </div>
               <p className="text-sm text-gray-500 flex-shrink-0">
                 {t('{n} more items to unlock', { n: cashback.itemsToNext })} · {cashback.cycleItems}/{cashback.nextMilestone}
@@ -292,20 +306,22 @@ export default function Dashboard() {
           {cashback?.expiresAt && cashback.pending > 0 && (
             <p className="px-6 pb-4 -mt-2 text-xs text-gray-500">{t('Recycle before {date} to keep it', { date: formatDate(cashback.expiresAt) })}</p>
           )}
-        </section>
+        </Reveal>
       )}
 
       {/* PRIMARY ACTIONS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
         <button
           onClick={() => navigate('/scan')}
-          className="bg-gradient-to-r from-green-600 to-emerald-600 text-white w-full py-4 sm:py-5 text-lg sm:text-xl rounded-2xl shadow-lg hover:shadow-xl hover:scale-[1.01] transition transform font-bold flex items-center justify-center gap-3"
+          {...prefetchProps('/scan')}
+          className="group bg-gradient-to-r from-green-600 to-emerald-600 text-white w-full py-4 sm:py-5 text-lg sm:text-xl rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 font-bold flex items-center justify-center gap-3"
         >
           <ScanQrCode aria-hidden="true" /> {t('Scan a bin')}
         </button>
         <button
           onClick={() => navigate('/map')}
-          className="bg-white text-green-700 border-2 border-green-600 w-full py-4 sm:py-5 text-lg sm:text-xl rounded-2xl shadow-sm hover:bg-green-50 transition font-bold flex items-center justify-center gap-3"
+          {...prefetchProps('/map')}
+          className="bg-white text-green-700 border-2 border-green-600 w-full py-4 sm:py-5 text-lg sm:text-xl rounded-2xl shadow-sm hover:bg-green-50 hover:-translate-y-0.5 transition-[transform,background-color] duration-200 font-bold flex items-center justify-center gap-3"
         >
           <MapIcon aria-hidden="true" /> {t('Find nearby bins')}
         </button>
@@ -313,16 +329,16 @@ export default function Dashboard() {
 
       {/* LEAGUES: streak, rank, challenges, badges */}
       {progress && (
-        <section aria-label={t('Campus leagues')} className="space-y-4 sm:space-y-6 mb-10">
+        <Reveal as="section" aria-label={t('Campus leagues')} className="space-y-4 sm:space-y-6 mb-10">
           <StreakAndRank progress={progress} />
           {/* Full-width rows: side by side, the short challenges card stretched to the badges' height. */}
           <Challenges progress={progress} onClaimed={fetchUserData} onUnauthorized={goToLogin} />
           <Badges badges={progress.badges} />
-        </section>
+        </Reveal>
       )}
 
       {/* CHARTS */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8 mb-10">
+      <Reveal className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8 mb-10">
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-80 flex flex-col">
           <h3 className="text-lg font-bold mb-4 text-gray-700">{t('Points trend')}</h3>
           {/* The chart gets the space under the title (not 100% of the card), so axis labels stay inside. */}
@@ -361,10 +377,10 @@ export default function Dashboard() {
             </div>
           )}
         </div>
-      </div>
+      </Reveal>
 
       {/* BBMP SEGREGATION + REWARD GUIDE */}
-      <div className="mb-10">
+      <Reveal className="mb-10">
         <h3 className="text-lg font-bold mb-1 text-gray-700">{t('Segregation & reward guide')}</h3>
         <p className="text-sm text-gray-500 mb-4">{t('Bengaluru (BBMP) rules: dry, wet and reject waste go in separate bins.')}</p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -372,7 +388,7 @@ export default function Dashboard() {
             const r = rewardByType[w.name];
             const stream = r ? streamOf(r.stream) : null;
             return (
-              <div key={w.name} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex items-center gap-3">
+              <div key={w.name} className="lift bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xl flex-shrink-0" style={{ background: `${w.color}18`, border: `1px solid ${w.color}44` }}>
                   {w.emoji}
                 </div>
@@ -389,21 +405,21 @@ export default function Dashboard() {
             );
           })}
         </div>
-      </div>
+      </Reveal>
 
       <WalletHistory refreshKey={walletKey} />
 
       {/* RECENT ACTIVITY */}
-      <div className="mt-8">
+      <Reveal className="mt-8">
         <h3 className="text-xl font-bold mb-4 text-gray-700 flex items-center gap-2"><History /> {t('Recent activity')}</h3>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <Stagger className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           {logs.length > 0 ? (
             logs.slice(0, 8).map((log) => {
               const w = WASTE_BY_NAME[log.waste_type];
               const color = w?.color || '#6B7280';
               const wrong = log.accepted === false;
               return (
-                <div key={log.id} className="p-4 border-b border-gray-100 last:border-0 flex justify-between items-center gap-3 hover:bg-gray-50">
+                <StaggerItem key={log.id} className="p-4 border-b border-gray-100 last:border-0 flex justify-between items-center gap-3 transition-colors hover:bg-gray-50">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-lg flex items-center justify-center text-lg flex-shrink-0" style={{ background: `${color}18`, border: `1px solid ${color}44` }}>
                       {w?.emoji || '♻️'}
@@ -423,17 +439,17 @@ export default function Dashboard() {
                       <MapPin size={12} /> {log.bin_name || t('Unknown location')}
                     </p>
                   </div>
-                </div>
+                </StaggerItem>
               );
             })
           ) : (
             <div className="p-6 text-center text-gray-500">{t('No activity yet. Scan some items to see data!')}</div>
           )}
-        </div>
-      </div>
+        </Stagger>
+      </Reveal>
 
       {/* BBMP colour key */}
-      <div className="mt-10 grid sm:grid-cols-3 gap-3">
+      <Reveal className="mt-10 grid sm:grid-cols-3 gap-3">
         {['dry', 'wet', 'reject'].map((k) => (
           <div key={k} className="rounded-xl p-4 bg-white border border-gray-100 flex items-start gap-3">
             <span className="w-3 h-3 rounded-full mt-1.5 flex-shrink-0" style={{ background: STREAMS[k].color }} aria-hidden="true" />
@@ -443,7 +459,7 @@ export default function Dashboard() {
             </div>
           </div>
         ))}
-      </div>
+      </Reveal>
 
       {payOpen && <PayModal onClose={() => { setPayOpen(false); refreshWallet(); }} onPaid={refreshWallet} onNeedMoney={() => { setPayOpen(false); setConvertOpen(true); }} />}
       {convertOpen && wallet && <ConvertModal wallet={wallet} onClose={() => setConvertOpen(false)} onConverted={refreshWallet} />}

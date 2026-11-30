@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { Maximize, WifiOff, KeyRound, Loader2 } from 'lucide-react';
+import { Maximize, WifiOff, KeyRound } from 'lucide-react';
 import api from './api';
 import { tk, useI18n } from './i18n';
 import { Logo, BRAND_NAME } from './brand';
@@ -163,7 +163,7 @@ export default function BinDisplay() {
         <>
           <div className="bg-white rounded-3xl p-3 shadow-2xl relative">
             {code ? <canvas ref={canvasRef} aria-label={t('Live QR code for this bin')} className="block w-[min(80vw,420px)] h-auto" />
-              : <div className="w-[min(80vw,420px)] aspect-square flex items-center justify-center"><Loader2 className="animate-spin text-gray-400" size={48} /></div>}
+              : <div role="status" aria-label={t('Loading…')} className="w-[min(80vw,420px)] aspect-square rounded-2xl skeleton-shimmer bg-gray-100" />}
           </div>
           <div className="w-[min(80vw,420px)] h-2 bg-white/10 rounded-full mt-4 overflow-hidden" aria-hidden="true">
             <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${Math.round(remaining * 100)}%`, transition: 'width 250ms linear' }} />

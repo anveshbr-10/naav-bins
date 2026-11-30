@@ -9,6 +9,7 @@ import { useAuth } from './authContext';
 import { useI18n, tk } from './i18n';
 import { LanguageSwitcher } from './layout';
 import { prefetchProps } from './routes';
+import { buttonVariants } from '@/components/ui/button';
 import { motion } from 'motion/react';
 import { pageVariants } from '@/lib/motion';
 import useSignInTransition, { SIGN_IN_BACKDROP_CLASS } from './useSignInTransition';
@@ -65,10 +66,10 @@ export function ProfileLoadError() {
     <AuthCard icon={<AlertTriangle />} title={t('Could not load your account')}>
       <p className="text-gray-500 text-sm">{t('You are signed in, but the server did not respond. It may be waking up (up to 30 seconds).')}</p>
       <div className="flex gap-3 mt-6">
-        <button onClick={reloadProfile} className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">
+        <button onClick={reloadProfile} className={buttonVariants({ size: 'lg', className: 'flex-1 font-bold' })}>
           <RefreshCw size={16} /> {t('Try again')}
         </button>
-        <button onClick={signOut} className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-200">
+        <button onClick={signOut} className={buttonVariants({ variant: 'secondary', size: 'lg', className: 'flex-1 font-bold' })}>
           <LogOut size={16} /> {t('Sign out')}
         </button>
       </div>
@@ -87,7 +88,7 @@ export function AuthCallback() {
     return (
       <AuthCard icon={<AlertTriangle />} title={t('Sign-in not completed')}>
         <p className="text-gray-600 text-sm">{urlError}</p>
-        <Link to="/login" {...prefetchProps('/login')} className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
+        <Link to="/login" {...prefetchProps('/login')} className={buttonVariants({ size: 'lg', className: 'w-full mt-6 font-bold' })}>{t('Back to sign in')}</Link>
       </AuthCard>
     );
   }
@@ -98,7 +99,7 @@ export function AuthCallback() {
   return (
     <AuthCard icon={<AlertTriangle />} title={t('Link invalid or expired')}>
       <p className="text-gray-600 text-sm">{t('Please sign in again, or request a new email from the sign-in page.')}</p>
-      <Link to="/login" {...prefetchProps('/login')} className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
+      <Link to="/login" {...prefetchProps('/login')} className={buttonVariants({ size: 'lg', className: 'w-full mt-6 font-bold' })}>{t('Back to sign in')}</Link>
     </AuthCard>
   );
 }
@@ -128,7 +129,7 @@ export function ForgotPassword() {
         <p className="text-gray-600 text-sm">
           {t('If an account exists for {email}, we have sent a link to reset your password. The link works once and expires soon.', { email: email.trim() })}
         </p>
-        <Link to="/login" {...prefetchProps('/login')} className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
+        <Link to="/login" {...prefetchProps('/login')} className={buttonVariants({ size: 'lg', className: 'w-full mt-6 font-bold' })}>{t('Back to sign in')}</Link>
       </AuthCard>
     );
   }
@@ -143,11 +144,11 @@ export function ForgotPassword() {
           className="w-full p-3 rounded-xl bg-green-50 border-2 border-transparent focus:border-green-600 focus:bg-white outline-none"
         />
         {error && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg p-3">{error}</p>}
-        <button type="submit" disabled={state === 'sending'} className="w-full py-3 rounded-xl font-bold bg-green-600 text-white hover:bg-green-700 disabled:opacity-60 flex items-center justify-center gap-2">
+        <button type="submit" disabled={state === 'sending'} className={buttonVariants({ size: 'lg', className: 'w-full font-bold' })}>
           {state === 'sending' ? <><Loader2 size={18} className="animate-spin" /> {t('Sending…')}</> : t('Send reset link')}
         </button>
       </form>
-      <Link to="/login" {...prefetchProps('/login')} className="block text-center text-sm text-green-700 mt-5 hover:underline">{t('Back to sign in')}</Link>
+      <Link to="/login" {...prefetchProps('/login')} className="block text-center text-sm text-green-700 mt-5 hover:underline underline-offset-4">{t('Back to sign in')}</Link>
     </AuthCard>
   );
 }
@@ -169,7 +170,7 @@ export function ResetPassword() {
     return (
       <AuthCard icon={<AlertTriangle />} title={t('Reset link invalid or expired')}>
         <p className="text-gray-600 text-sm">{urlError || t('Please request a new password reset email.')}</p>
-        <Link to="/forgot-password" className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Request a new link')}</Link>
+        <Link to="/forgot-password" className={buttonVariants({ size: 'lg', className: 'w-full mt-6 font-bold' })}>{t('Request a new link')}</Link>
       </AuthCard>
     );
   }
@@ -192,7 +193,7 @@ export function ResetPassword() {
     return (
       <AuthCard icon={<MailCheck />} title={t('Password updated')}>
         <p className="text-gray-600 text-sm">{t('Your password has been changed and you are signed in.')}</p>
-        <button onClick={() => navigate(home, { replace: true })} className="w-full mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Continue')}</button>
+        <button onClick={() => navigate(home, { replace: true })} className={buttonVariants({ size: 'lg', className: 'w-full mt-6 font-bold' })}>{t('Continue')}</button>
       </AuthCard>
     );
   }
@@ -213,7 +214,7 @@ export function ResetPassword() {
           className="w-full p-3 rounded-xl bg-green-50 border-2 border-transparent focus:border-green-600 focus:bg-white outline-none"
         />
         {error && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg p-3">{error}</p>}
-        <button type="submit" disabled={state === 'saving'} className="w-full py-3 rounded-xl font-bold bg-green-600 text-white hover:bg-green-700 disabled:opacity-60 flex items-center justify-center gap-2">
+        <button type="submit" disabled={state === 'saving'} className={buttonVariants({ size: 'lg', className: 'w-full font-bold' })}>
           {state === 'saving' ? <><Loader2 size={18} className="animate-spin" /> {t('Saving…')}</> : t('Update password')}
         </button>
       </form>

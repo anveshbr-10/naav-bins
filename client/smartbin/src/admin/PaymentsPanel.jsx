@@ -30,6 +30,8 @@ export default function PaymentsPanel() {
   });
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
+  // Time the panel opened, for the refund window (render must stay pure; a few minutes' drift is fine).
+  const [now] = useState(() => Date.now());
 
   const refund = async (code) => {
     const input = window.prompt(t("Refund this payment? The money goes back to the student's wallet. Reason (required):"));
@@ -57,7 +59,6 @@ export default function PaymentsPanel() {
     || [p.code, p.userName, p.userEmail, p.staff_email].some((v) => String(v || '').toLowerCase().includes(term)));
   const totalInr = rows.reduce((s, p) => s + (p.status === 'Completed' ? Number(p.amount_inr) || 0 : 0), 0);
   const windowDays = data?.refundWindowDays ?? 7;
-  const now = Date.now();
   const refundable = (p) => p.status === 'Completed' && p.completed_at && now - Date.parse(p.completed_at) <= windowDays * DAY_MS;
   return (
     <Panel

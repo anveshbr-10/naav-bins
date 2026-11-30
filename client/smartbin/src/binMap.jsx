@@ -2,6 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { listVariants, itemVariants } from '@/lib/motion';
 import { Loader2, LocateFixed, Navigation, RefreshCw, ChevronDown, ChevronUp, MapPinOff, WifiOff } from 'lucide-react';
 import api from './api';
 import AppShell from './layout';
@@ -246,7 +250,7 @@ export default function BinMap() {
                 return !best || d < best.d ? { b, d } : best;
             }, null);
             if (nearest && nearest.d <= NEARBY_FIT_LIMIT_M) {
-                map.fitBounds(L.latLngBounds([here, [nearest.b.lat, nearest.b.lng]]).pad(0.4), { maxZoom: 18 });
+                map.flyToBounds(L.latLngBounds([here, [nearest.b.lat, nearest.b.lng]]).pad(0.4), { maxZoom: 18, duration: 0.8 });
             }
             userFittedRef.current = true;
         }
@@ -288,21 +292,26 @@ export default function BinMap() {
                     </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                    <button
+                    <Button
+                        variant="secondary"
+                        size="icon"
+                        shape="pill"
                         onClick={refresh}
                         disabled={refreshing}
                         aria-label={t('Refresh bin status')}
-                        className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-50"
+                        title={t('Refresh bin status')}
+                        className="group"
                     >
-                        <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
-                    </button>
-                    <button
+                        <RefreshCw size={18} aria-hidden="true" className={refreshing ? 'animate-spin' : 'transition-transform duration-500 group-hover:rotate-180'} />
+                    </Button>
+                    <Button
+                        shape="pill"
                         onClick={locate}
-                        className="flex items-center gap-2 px-3 py-2 rounded-full bg-blue-600 text-white text-sm font-bold hover:bg-blue-700"
+                        className="font-bold bg-blue-600 text-white hover:bg-blue-700"
                     >
-                        {geoState === 'locating' ? <Loader2 size={18} className="animate-spin" /> : <LocateFixed size={18} />}
+                        {geoState === 'locating' ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={18} aria-hidden="true" />}
                         <span className="hidden sm:inline">{t('My location')}</span>
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -316,7 +325,7 @@ export default function BinMap() {
                         aria-expanded={panelOpen}
                     >
                         {t('Nearby bins')}
-                        <span className="md:hidden">{panelOpen ? <ChevronDown size={18} /> : <ChevronUp size={18} />}</span>
+                        <span className="md:hidden">{panelOpen ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}</span>
                     </button>
 
                     <div className={`${panelOpen ? 'flex' : 'hidden'} md:flex flex-col min-h-0 flex-1`}>
@@ -334,12 +343,22 @@ export default function BinMap() {
                             ))}
                         </div>
                         <p className="px-4 pb-2 text-xs text-slate-500">{geoMessage}</p>
-                        <ul className="overflow-y-auto flex-1 min-h-0 border-t border-slate-100">
+                        {loadState === 'loading' && !bins.length && (
+                            <div role="status" aria-label={t('Loading bins…')} className="px-4 py-3 space-y-3 border-t border-slate-100">
+                                {[0, 1, 2, 3].map((i) => (
+                                    <div key={i} className="flex items-center gap-3">
+                                        <Skeleton className="w-3 h-3 rounded-full" />
+                                        <div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        <motion.ul key={streamFilter} variants={listVariants} initial="initial" animate="animate" className="overflow-y-auto flex-1 min-h-0 border-t border-slate-100">
                             {sortedBins.map(bin => {
                                 const info = statusInfo(bin.status);
                                 const stream = streamOf(bin.stream);
                                 return (
-                                    <li key={bin.id} className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 hover:bg-slate-50">
+                                    <motion.li variants={itemVariants} key={bin.id} className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 transition-colors hover:bg-slate-50">
                                         <button onClick={() => focusBin(bin)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
                                             <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: info.color }} />
                                             <span className="min-w-0">
@@ -353,7 +372,7 @@ export default function BinMap() {
                                                 {Number.isFinite(bin.fill) && (
                                                     <span className="mt-1 flex items-center gap-2">
                                                         <span className="h-1.5 w-20 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
-                                                            <span className="block h-full rounded-full" style={{ width: `${bin.fill}%`, background: fillColor(bin.fill) }} />
+                                                            <span className="block h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${bin.fill}%`, background: fillColor(bin.fill) }} />
                                                         </span>
                                                         <span className="text-[11px] text-slate-500">{t('{n}% full', { n: bin.fill })}</span>
                                                     </span>
@@ -365,25 +384,22 @@ export default function BinMap() {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label={t('Directions to {bin}', { bin: bin.name })}
-                                            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+                                            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-600"
                                         >
-                                            <Navigation size={18} />
+                                            <Navigation size={18} aria-hidden="true" />
                                         </a>
                                         {bin.status === 'Active' && (
-                                            <button
-                                                onClick={() => goScan(bin)}
-                                                className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
-                                            >
+                                            <Button size="sm" onClick={() => goScan(bin)} className="font-bold">
                                                 {t('Scan')}
-                                            </button>
+                                            </Button>
                                         )}
-                                    </li>
+                                    </motion.li>
                                 );
                             })}
                             {loadState === 'ready' && sortedBins.length === 0 && (
                                 <li className="px-4 py-6 text-center text-sm text-slate-400">{bins.length ? t('No bins for this stream.') : t('No bins registered yet.')}</li>
                             )}
-                        </ul>
+                        </motion.ul>
                         <div className="flex items-center gap-4 px-4 py-2 text-xs text-slate-500 border-t border-slate-100">
                             {['Active', 'Full', 'Inactive'].map(s => (
                                 <span key={s} className="flex items-center gap-1">
@@ -401,23 +417,25 @@ export default function BinMap() {
                 <div className="relative flex-1 min-h-0">
                     <div ref={mapContainerRef} className="absolute inset-0 z-0" role="region" aria-label={t('Map of smart bins')} />
 
+                    <AnimatePresence>
                     {loadState === 'loading' && !bins.length && (
-                        <div role="status" className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-slate-900/70 backdrop-blur-sm text-white">
+                        <motion.div key="map-loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }} role="status" className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-slate-900/70 backdrop-blur-sm text-white">
                             <Loader2 className="animate-spin w-12 h-12 text-emerald-400 mb-4" />
                             <p className="text-lg font-bold tracking-wide">{t('Loading bins…')}</p>
                             <p className="text-xs text-slate-300 mt-1">{t('The server may take up to 30 seconds to wake up.')}</p>
-                        </div>
+                        </motion.div>
                     )}
+                    </AnimatePresence>
 
                     {loadState === 'error' && !bins.length && (
                         <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-slate-900/60 p-4">
-                            <div className="bg-white rounded-2xl p-6 text-center max-w-sm shadow-xl">
+                            <div className="bg-white rounded-2xl p-6 text-center max-w-sm shadow-xl animate-in fade-in zoom-in-95 duration-300">
                                 <WifiOff className="mx-auto text-slate-400 mb-3" size={36} />
                                 <p className="font-bold text-slate-800">{t('Could not load bins')}</p>
                                 <p className="text-sm text-slate-500 mt-1">{t('Check your connection and try again.')}</p>
-                                <button onClick={refresh} className="mt-4 inline-flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-700">
-                                    <RefreshCw size={16} /> {t('Try again')}
-                                </button>
+                                <Button onClick={refresh} className="mt-4 font-bold">
+                                    <RefreshCw size={16} aria-hidden="true" /> {t('Try again')}
+                                </Button>
                             </div>
                         </div>
                     )}
@@ -430,7 +448,7 @@ export default function BinMap() {
 
                     {loadState === 'ready' && bins.length === 0 && (
                         <div className="absolute inset-0 z-[1000] flex items-center justify-center p-4 pointer-events-none">
-                            <div className="bg-white rounded-2xl p-6 text-center max-w-sm shadow-xl">
+                            <div className="bg-white rounded-2xl p-6 text-center max-w-sm shadow-xl animate-in fade-in zoom-in-95 duration-300">
                                 <MapPinOff className="mx-auto text-slate-400 mb-3" size={36} />
                                 <p className="font-bold text-slate-800">{t('No smart bins yet')}</p>
                                 <p className="text-sm text-slate-500 mt-1">{t('Bins will appear here once they are registered.')}</p>

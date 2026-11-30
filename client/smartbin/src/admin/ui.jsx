@@ -10,7 +10,7 @@ import { itemVariants, indicatorTransition } from '@/lib/motion';
 
 export function Panel({ title, subtitle, actions, children, className = '' }) {
   return (
-    <motion.section variants={itemVariants} initial="initial" animate="animate" className={`bg-card text-card-foreground rounded-2xl shadow-sm border border-border overflow-hidden ${className}`}>
+    <motion.section variants={itemVariants} initial="initial" animate="animate" className={`rows-in bg-card text-card-foreground rounded-2xl shadow-sm border border-border overflow-hidden ${className}`}>
       {(title || actions) && (
         <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
@@ -28,14 +28,18 @@ export function Panel({ title, subtitle, actions, children, className = '' }) {
 export function Stat({ icon, tint, label, value, note }) {
   const Icon = icon;
   return (
-    <motion.div variants={itemVariants} initial="initial" animate="animate" className="bg-card p-5 rounded-2xl shadow-sm border border-border flex items-center justify-between gap-3 transition-shadow hover:shadow-md">
+    <div className="lift bg-card p-5 rounded-2xl shadow-sm border border-border flex items-center justify-between gap-3">
       <div className="min-w-0">
         <p className="text-sm font-medium text-slate-500 mb-1 truncate">{label}</p>
-        <p className="text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums">{value}</p>
-        {note && <p className="text-xs text-slate-400 truncate">{note}</p>}
+        {/* Placeholder while loading; the real value fades in (keyed, so a change animates too). */}
+        {value === '…'
+          ? <Skeleton className="h-8 sm:h-9 w-24 my-0.5 rounded-lg" />
+          : <p key={value} className="text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums animate-in fade-in slide-in-from-bottom-1 duration-300">{value}</p>}
+        {note ? <p key={note} className="text-xs text-slate-400 truncate animate-in fade-in duration-300">{note}</p>
+          : value === '…' && <Skeleton className="h-3 w-32 mt-1" />}
       </div>
       <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${tint}`}><Icon size={22} aria-hidden="true" /></div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -102,6 +106,17 @@ export function Segmented({ label, options, value, onChange }) {
         );
       })}
     </div>
+  );
+}
+
+// A labelled form field: label on top, the control, then an optional hint. Keeps spacing even.
+export function Field({ label, hint, children, className = '' }) {
+  return (
+    <label className={`flex flex-col gap-1.5 ${className}`}>
+      <span className="text-sm font-semibold text-foreground">{label}</span>
+      {children}
+      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+    </label>
   );
 }
 

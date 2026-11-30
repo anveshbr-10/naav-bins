@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Trophy, Medal, Award, Loader2, Crown, RefreshCw, WifiOff, Building2, Home, User, Flame, Target } from 'lucide-react';
+import { Trophy, Medal, Award, Crown, RefreshCw, WifiOff, Building2, Home, User, Flame, Target } from 'lucide-react';
 import AppShell from './layout';
+import { motion } from 'motion/react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { CountUp, Reveal } from '@/components/Motion';
+import { EASE_OUT, indicatorTransition, listVariants, itemVariants } from '@/lib/motion';
 import api from './api';
 import { useAuth } from './authContext';
 import { useI18n, localized, tk } from './i18n';
@@ -50,15 +55,18 @@ export default function Leagues() {
     <div className="pb-16">
       {/* Header */}
       <div className="bg-gradient-to-br from-emerald-600 to-green-800 text-white pt-10 pb-24 px-4 text-center rounded-b-[2rem] sm:rounded-b-[3rem] shadow-xl relative">
-        <Trophy className="w-14 h-14 mx-auto mb-4 text-yellow-300" aria-hidden="true" />
+        <motion.div initial={{ scale: 0.6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }}>
+          <Trophy className="w-14 h-14 mx-auto mb-4 text-yellow-300" aria-hidden="true" />
+        </motion.div>
         <h1 className="text-3xl sm:text-4xl font-extrabold mb-2 tracking-tight">{t('Campus leagues')}</h1>
         <p className="text-emerald-100 opacity-90 max-w-xl mx-auto">{t('Department vs department, hostel vs hostel. Every item you recycle scores for your team.')}</p>
 
         <div className="mt-6 inline-flex rounded-full bg-white/10 p-1" role="group" aria-label={t('Period')}>
           {[['week', tk('This week')], ['all', tk('All time')]].map(([id, label]) => (
             <button key={id} onClick={() => setPeriod(id)} aria-pressed={period === id}
-              className={`px-4 py-1.5 rounded-full text-sm font-bold transition ${period === id ? 'bg-white text-emerald-800' : 'text-white hover:bg-white/10'}`}>
-              {t(label)}
+              className={`relative px-4 py-1.5 rounded-full text-sm font-bold transition-colors ${period === id ? 'text-emerald-800' : 'text-white hover:bg-white/10'}`}>
+              {period === id && <motion.span layoutId="league-period" transition={indicatorTransition} className="absolute inset-0 rounded-full bg-white" aria-hidden="true" />}
+              <span className="relative">{t(label)}</span>
             </button>
           ))}
         </div>
@@ -72,17 +80,24 @@ export default function Leagues() {
             const Icon = icon;
             return (
               <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-                className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition ${tab === id ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
-                <Icon size={16} aria-hidden="true" /> <span className="truncate">{t(label)}</span>
+                className={`relative flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-colors ${tab === id ? 'text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+                {tab === id && <motion.span layoutId="league-tab" transition={indicatorTransition} className="absolute inset-0 rounded-xl bg-emerald-600" aria-hidden="true" />}
+                <span className="relative flex items-center gap-2 min-w-0"><Icon size={16} aria-hidden="true" /> <span className="truncate">{t(label)}</span></span>
               </button>
             );
           })}
         </div>
 
         {state.status === 'loading' && (
-          <div role="status" className="flex flex-col items-center justify-center mt-10">
-            <Loader2 className="animate-spin w-12 h-12 text-emerald-500 mb-4" />
-            <p className="text-slate-500 font-medium">{t('Ranking teams…')}</p>
+          <div role="status" aria-label={t('Ranking teams…')}>
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-12 items-end">
+              <Skeleton className="h-36 rounded-t-2xl" />
+              <Skeleton className="h-44 rounded-t-2xl" />
+              <Skeleton className="h-32 rounded-t-2xl" />
+            </div>
+            <div className="space-y-2">
+              {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}
+            </div>
           </div>
         )}
 
@@ -91,16 +106,16 @@ export default function Leagues() {
             <WifiOff className="w-10 h-10 mx-auto text-slate-400 mb-3" />
             <p className="font-bold text-slate-800">{t('Could not load the leagues')}</p>
             <p className="text-sm text-slate-500 mt-1">{t('The server may be waking up. Please try again.')}</p>
-            <button onClick={retry} className="mt-5 inline-flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-700">
-              <RefreshCw size={16} /> {t('Try again')}
-            </button>
+            <Button onClick={retry} className="mt-5 font-bold">
+              <RefreshCw size={16} aria-hidden="true" /> {t('Try again')}
+            </Button>
           </div>
         )}
 
         {state.status === 'ready' && (
           <>
             {session && profile?.role === 'user' && (tab !== 'individuals') && !mine && (
-              <button onClick={() => navigate('/dashboard')} className="w-full mb-6 text-sm font-semibold bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 hover:bg-amber-100">
+              <button onClick={() => navigate('/dashboard')} className="w-full mb-6 text-sm font-semibold bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 hover:bg-amber-100 animate-in fade-in slide-in-from-top-1">
                 {t('You have not joined a team yet. Pick your department and hostel on your dashboard.')}
               </button>
             )}
@@ -110,33 +125,40 @@ export default function Leagues() {
                 <p className="text-4xl mb-3">🌱</p>
                 <p className="font-bold text-slate-800 text-lg">{t('No points on the board yet')}</p>
                 <p className="text-slate-500 mt-1">{t('Recycle an item to put your team on top.')}</p>
-                <button onClick={() => navigate(session ? '/scan' : '/register')} className="mt-6 bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700">
+                <Button size="lg" onClick={() => navigate(session ? '/scan' : '/register')} className="mt-6 font-bold">
                   {session ? t('Scan a bin') : t('Join now')}
-                </button>
+                </Button>
               </div>
             ) : (
               <>
                 <h2 className="sr-only">{t('Top three')}</h2>
                 <div className={`grid gap-2 sm:gap-4 mb-12 items-end ${podium.length === 1 ? 'grid-cols-1 max-w-xs mx-auto' : podium.length === 2 ? 'grid-cols-2 max-w-lg mx-auto' : 'grid-cols-3'}`}>
                   {podium.map((p, i) => (
-                    <div key={`${p.rank}-${nameOf(p)}-${i}`} className={`${p.style.card} text-center ${mine && p.id === mine ? 'ring-2 ring-emerald-500' : ''}`}>
+                    <motion.div
+                      key={`${tab}-${state.period}-${p.rank}-${nameOf(p)}-${i}`}
+                      initial={{ opacity: 0, y: 40 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45, ease: EASE_OUT, delay: [0.15, 0, 0.25][i] ?? 0 }}
+                    >
+                    <div className={`${p.style.card} text-center ${mine && p.id === mine ? 'ring-2 ring-emerald-500' : ''}`}>
                       {p.style.icon}
                       <p className="text-xs font-bold text-slate-400">#{p.rank}</p>
                       <h3 className={p.style.name}>{nameOf(p)}</h3>
-                      <p className={p.style.points}>{t('{n} pts', { n: p.points })}</p>
+                      <p className={p.style.points}><CountUp value={p.points} /> {t('pts')}</p>
                       <p className="text-[11px] text-slate-500">{t('{n} items', { n: p.items })}</p>
                     </div>
+                    </motion.div>
                   ))}
                 </div>
               </>
             )}
 
             {rest.length > 0 && (
-              <ol aria-label={t('Other ranks')} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+              <motion.ol key={`${tab}-${state.period}`} variants={listVariants} initial="initial" animate="animate" aria-label={t('Other ranks')} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 {rest.map((r, index) => {
                   const isMine = mine && r.id === mine;
                   return (
-                    <li key={`${r.rank}-${nameOf(r)}-${index}`} className={`flex items-center justify-between gap-3 p-4 sm:p-5 border-b border-slate-100 last:border-0 ${isMine ? 'bg-emerald-50' : 'hover:bg-slate-50'} transition`}>
+                    <motion.li variants={itemVariants} key={`${r.rank}-${nameOf(r)}-${index}`} className={`flex items-center justify-between gap-3 p-4 sm:p-5 border-b border-slate-100 last:border-0 ${isMine ? 'bg-emerald-50' : 'hover:bg-slate-50'} transition-colors`}>
                       <div className="flex items-center gap-4 min-w-0">
                         <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-500 flex-shrink-0">#{r.rank}</div>
                         <div className="min-w-0">
@@ -151,14 +173,14 @@ export default function Leagues() {
                       <div className="font-extrabold text-emerald-600 flex-shrink-0 text-right">
                         {r.points} <span className="text-xs text-emerald-400 font-medium">{t('pts')}</span>
                       </div>
-                    </li>
+                    </motion.li>
                   );
                 })}
-              </ol>
+              </motion.ol>
             )}
 
             {/* How it works */}
-            <div className="mt-10 grid sm:grid-cols-3 gap-3">
+            <Reveal className="mt-10 grid sm:grid-cols-3 gap-3">
               {[
                 { icon: Target, title: tk('Weekly challenges'), text: tk('Three new goals every Monday. Complete them for bonus points.') },
                 { icon: Flame, title: tk('Streaks'), text: tk('Recycle every day to grow your streak and unlock badges.') },
@@ -166,14 +188,14 @@ export default function Leagues() {
               ].map(({ icon, title, text }) => {
                 const Icon = icon;
                 return (
-                  <div key={title} className="bg-white rounded-2xl p-4 border border-slate-100">
+                  <div key={title} className="lift bg-white rounded-2xl p-4 border border-slate-100">
                     <Icon className="text-emerald-600 mb-2" size={20} aria-hidden="true" />
                     <p className="font-bold text-slate-800 text-sm">{t(title)}</p>
                     <p className="text-xs text-slate-500 mt-1">{t(text)}</p>
                   </div>
                 );
               })}
-            </div>
+            </Reveal>
           </>
         )}
       </div>
