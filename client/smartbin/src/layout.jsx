@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
   Home, LayoutDashboard, Map, ScanQrCode, Trophy, Info, LogOut, Moon, Sun, ShieldCheck, Download, Languages, Check, Store,
+  UserRound, Settings, Monitor, ChevronDown,
 } from 'lucide-react';
 import { useAuth } from './authContext';
 import { useTheme } from './themeContext';
@@ -10,6 +11,7 @@ import { useInstallPrompt } from './pwa';
 import { Logo, BRAND_NAME, CONTACT_EMAIL } from './brand';
 import { BackButton } from './nav';
 import { useLogout } from './logout';
+import { ROLE_LABELS, initialsOf } from './account';
 
 export function ThemeToggle({ className = '' }) {
   const { resolved, toggle } = useTheme();
@@ -83,6 +85,123 @@ export function LanguageSwitcher({ className = '', tone = 'default' }) {
   );
 }
 
+export function Avatar({ name, email, size = 36, className = '' }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: size, fontSize: size * 0.4 }}
+      className={`inline-flex items-center justify-center rounded-full bg-green-600 text-white font-bold select-none flex-shrink-0 ${className}`}
+    >
+      {initialsOf(name, email)}
+    </span>
+  );
+}
+
+// Light / Dark / System segmented control.
+export function ThemeChooser({ className = '' }) {
+  const { theme, setTheme } = useTheme();
+  const { t } = useI18n();
+  const opts = [
+    { id: 'light', label: tk('Light'), icon: Sun },
+    { id: 'dark', label: tk('Dark'), icon: Moon },
+    { id: 'system', label: tk('System'), icon: Monitor },
+  ];
+  return (
+    <div role="radiogroup" aria-label={t('Theme')} className={`grid grid-cols-3 gap-1 p-1 rounded-xl bg-gray-100 ${className}`}>
+      {opts.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={theme === o.id}
+          onClick={() => setTheme(o.id)}
+          className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition ${theme === o.id
+            ? 'bg-white text-green-700 shadow-sm'
+            : 'text-gray-600 hover:text-gray-800'}`}
+        >
+          <o.icon size={14} aria-hidden="true" /> {t(o.label)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Top-right account button: avatar opens a popover with the user's name, shortcuts and sign out.
+function AccountMenu() {
+  const { user, profile, home } = useAuth();
+  const { t } = useI18n();
+  const logout = useLogout();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const btnRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDoc = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); btnRef.current?.focus(); } };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  const name = profile?.name || user?.email?.split('@')[0] || '';
+  const email = profile?.email || user?.email || '';
+  const role = profile?.role;
+  const close = () => setOpen(false);
+  const homeLabel = role === 'admin' ? tk('Operations console') : role === 'vendor' ? tk('Payment counter') : tk('Dashboard');
+  const HomeIcon = role === 'admin' ? ShieldCheck : role === 'vendor' ? Store : LayoutDashboard;
+  const item = 'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition';
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        ref={btnRef}
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t('Account menu')}
+        title={name}
+        className="inline-flex items-center gap-1 p-1 rounded-full hover:bg-gray-100 transition"
+      >
+        <Avatar name={profile?.name} email={email} size={32} />
+        <ChevronDown size={14} className={`hidden sm:block text-gray-500 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div role="menu" aria-label={t('Account menu')} className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+          <div className="flex items-center gap-3 px-4 py-4 border-b border-gray-100">
+            <Avatar name={profile?.name} email={email} size={44} />
+            <div className="min-w-0">
+              <p className="font-bold text-gray-800 truncate">{name}</p>
+              <p className="text-xs text-gray-500 truncate">{email}</p>
+              {role && (
+                <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-green-50 text-green-700 text-[11px] font-bold">
+                  {t(ROLE_LABELS[role] || role)}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="py-1">
+            <Link role="menuitem" to="/profile" onClick={close} className={item}><UserRound size={18} className="text-gray-500" aria-hidden="true" /> {t('My profile')}</Link>
+            <Link role="menuitem" to={home} onClick={close} className={item}><HomeIcon size={18} className="text-gray-500" aria-hidden="true" /> {t(homeLabel)}</Link>
+            <Link role="menuitem" to="/settings" onClick={close} className={item}><Settings size={18} className="text-gray-500" aria-hidden="true" /> {t('Settings')}</Link>
+            <Link role="menuitem" to="/about#contact" onClick={close} className={item}><Info size={18} className="text-gray-500" aria-hidden="true" /> {t('Help & contact')}</Link>
+          </div>
+          <div className="px-4 py-3 border-t border-gray-100">
+            <p className="text-xs font-semibold text-gray-500 mb-2">{t('Theme')}</p>
+            <ThemeChooser />
+          </div>
+          <div className="border-t border-gray-100 py-1">
+            <button role="menuitem" type="button" onClick={() => { close(); logout(); }} className={`${item} text-red-600 hover:bg-red-50`}>
+              <LogOut size={18} aria-hidden="true" /> {t('Log out')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Navigation entries depend on who is signed in.
 function useNavItems() {
   const { status, profile } = useAuth();
@@ -115,7 +234,6 @@ const desktopLink = ({ isActive }) =>
 function Navbar() {
   const { t } = useI18n();
   const { signedIn, canScan, items } = useNavItems();
-  const logout = useLogout();
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-gray-100 pt-[env(safe-area-inset-top)]">
@@ -135,7 +253,7 @@ function Navbar() {
 
         <div className="flex items-center gap-0.5 sm:gap-2">
           <LanguageSwitcher />
-          <ThemeToggle />
+          {!signedIn && <ThemeToggle />}
           {signedIn ? (
             <>
               {canScan && (
@@ -146,15 +264,7 @@ function Navbar() {
                   <ScanQrCode size={18} /> {t('Scan')}
                 </Link>
               )}
-              <button
-                type="button"
-                onClick={logout}
-                aria-label={t('Log out')}
-                title={t('Log out')}
-                className="inline-flex items-center gap-2 p-2 md:px-3 rounded-full text-gray-600 hover:text-red-600 hover:bg-red-50 text-sm font-semibold transition"
-              >
-                <LogOut size={18} /> <span className="hidden md:inline">{t('Log out')}</span>
-              </button>
+              <AccountMenu />
             </>
           ) : (
             <>

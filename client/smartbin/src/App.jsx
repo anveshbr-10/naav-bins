@@ -19,6 +19,7 @@ const Counter = lazy(() => import('./counter'));
 const Leagues = lazy(() => import('./leaderboard'));
 const BinMap = lazy(() => import('./binMap'));
 const BinDisplay = lazy(() => import('./binDisplay'));
+const Profile = lazy(() => import('./profile'));
 const Login = lazy(() => import('./auth').then((m) => ({ default: m.Login })));
 const Register = lazy(() => import('./auth').then((m) => ({ default: m.Register })));
 
@@ -36,6 +37,8 @@ const TITLES = {
   '/about': tk('About'),
   '/leagues': tk('Campus leagues'),
   '/bin-display': tk('Bin screen'),
+  '/profile': tk('My profile'),
+  '/settings': tk('Settings'),
 };
 
 // Per-page tab titles (screen readers announce them) and start each new page at the top.
@@ -82,6 +85,8 @@ function App() {
                 <Route path="/scan" element={<RequireAuth><Scanner /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth roles={['admin']}><Admin /></RequireAuth>} />
                 <Route path="/counter" element={<RequireAuth roles={['admin', 'vendor']}><Counter /></RequireAuth>} />
+                <Route path="/profile" element={<RequireAuth roles={['user', 'vendor', 'admin']}><Profile /></RequireAuth>} />
+                <Route path="/settings" element={<RequireAuth roles={['user', 'vendor', 'admin']}><Profile /></RequireAuth>} />
                 <Route path="/map" element={<BinMap />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/leagues" element={<Leagues />} />
