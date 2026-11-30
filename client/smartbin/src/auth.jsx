@@ -377,6 +377,13 @@ const styles = `
   .dark .form-note.error { background: rgba(239,68,68,.14); color: #fca5a5; }
   .dark .form-note.success { background: rgba(34,197,94,.13); color: #86efac; }
   .dark .mobile-switch-btn { color: #4ade80; border-color: #4ade80; }
+  /* Same green as the rest of the app's primary buttons ("Scan a bin"). */
+  .dark .auth-btn { background: linear-gradient(135deg, #16a34a 0%, #059669 100%); box-shadow: 0 8px 22px -6px rgb(22 163 74 / .45); }
+  .dark .auth-btn:hover:not(:disabled) { background: linear-gradient(135deg, #15803d 0%, #047857 100%); }
+  .dark .slide-panel { background: linear-gradient(145deg, #14532d 0%, #16a34a 50%, #059669 100%); }
+  .dark .social-links button:hover:not(:disabled) { background: #16a34a; border-color: #16a34a; color: #fff; box-shadow: 0 6px 16px rgb(22 163 74 / .35); }
+  .dark .auth-input:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / .15); }
+  .dark .mobile-switch-btn:hover { background: #16a34a; border-color: #16a34a; color: #fff; }
 
   /* ── Mobile ── */
   .mobile-switch { display: none; margin-top: 20px; text-align: center; }

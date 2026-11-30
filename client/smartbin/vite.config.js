@@ -63,6 +63,10 @@ export default defineConfig({
         manualChunks(id) {
           if (id === '\0commonjsHelpers.js' || id.startsWith('\0vite/') || /node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor-react'
           if (!id.includes('node_modules')) return undefined
+          // Tiny class-name helpers used by the app shell. clsx is also a recharts dependency; left
+          // alone, Rollup puts it in vendor-charts and the first page then downloads the whole chart
+          // library just for it. Keep them with the UI kit instead.
+          if (/node_modules[\\/](clsx|tailwind-merge|class-variance-authority)[\\/]/.test(id)) return 'vendor-ui'
           if (id.includes('@tensorflow') || id.includes('@teachablemachine')) return 'vendor-ai'
           if (id.includes('html5-qrcode') || id.includes('react-webcam')) return 'vendor-camera'
           if (id.includes('leaflet')) return 'vendor-map'

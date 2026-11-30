@@ -8,7 +8,7 @@ import { EASE_OUT } from '@/lib/motion';
 
 // How long the destination page sits under the cover before it fades, so its own
 // entrance animation and any skeleton have settled.
-const SETTLE_MS = 350;
+const SETTLE_MS = 120;
 // Never leave the cover up indefinitely (e.g. a redirect landed somewhere unexpected).
 const MAX_MS = 15000;
 
@@ -34,7 +34,7 @@ export default function AuthTransitionOverlay() {
           aria-live="polite"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: 0.2, ease: EASE_OUT } }}
-          exit={{ opacity: 0, transition: { duration: 0.35, ease: EASE_OUT } }}
+          exit={{ opacity: 0, transition: { duration: 0.25, ease: EASE_OUT } }}
           className="fixed inset-0 z-[2000] flex flex-col items-center justify-center gap-5 px-6 text-center bg-[#eef5f0] text-[#0f3d2e] dark:bg-[#0d2a1a] dark:text-white"
         >
           <motion.div
