@@ -6,6 +6,7 @@ import useImpactStats from './useImpactStats';
 import { formatCo2, formatCount, formatInr, formatKg } from './format';
 import { Recycle, ArrowRight, Wallet, TreePine, ScanQrCode, Sparkles, Gift, MapPin, Trophy, ShieldCheck } from 'lucide-react';
 import AppShell from './layout';
+import { prefetchProps } from './routes';
 import { BRAND_NAME } from './brand';
 import { STREAMS } from './waste';
 
@@ -64,9 +65,9 @@ export default function Landing() {
             {session ? (
               <Link to={home} className={primary}>{t('Go to your dashboard')} <ArrowRight size={20} aria-hidden="true" /></Link>
             ) : (
-              <Link to="/register" className={primary}>{t('Create a free account')} <ArrowRight size={20} aria-hidden="true" /></Link>
+              <Link to="/register" {...prefetchProps('/register')} className={primary}>{t('Create a free account')} <ArrowRight size={20} aria-hidden="true" /></Link>
             )}
-            <Link to="/map" className={secondary}><MapPin size={20} aria-hidden="true" /> {t('Find a bin')}</Link>
+            <Link to="/map" {...prefetchProps('/map')} className={secondary}><MapPin size={20} aria-hidden="true" /> {t('Find a bin')}</Link>
           </div>
         </div>
       </section>
@@ -158,7 +159,7 @@ export default function Landing() {
         <section className="max-w-6xl mx-auto px-4 py-16 text-center">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">{t('Ready to make your first deposit?')}</h2>
           <p className="text-gray-600 mt-2 mb-8">{t('It takes less than a minute to sign up.')}</p>
-          <Link to="/register" className={primary}>{t('Join {brand}', { brand: BRAND_NAME })} <ArrowRight size={20} aria-hidden="true" /></Link>
+          <Link to="/register" {...prefetchProps('/register')} className={primary}>{t('Join {brand}', { brand: BRAND_NAME })} <ArrowRight size={20} aria-hidden="true" /></Link>
         </section>
       )}
     </AppShell>

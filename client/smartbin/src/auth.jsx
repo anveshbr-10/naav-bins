@@ -1,10 +1,12 @@
 import { BackButton } from './nav';
 import React, { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { supabase, AUTH_REDIRECTS, SOCIAL_PROVIDERS, getEnabledProviders, authErrorMessage } from './supabase';
 import { useAuth } from './authContext';
-import { FullPageLoader, ProfileLoadError } from './authPages';
+import { ProfileLoadError } from './authPages';
+import useSignInTransition, { SIGN_IN_BACKDROP_CLASS } from './useSignInTransition';
+import { prefetchRoute } from './routes';
 import { Logo, BRAND_NAME } from './brand';
 import { useI18n } from './i18n';
 import api, { apiErrorMessage, apiStatus } from './api';
@@ -24,11 +26,10 @@ async function checkRegistrationEmail(email) {
   }
 }
 import { LanguageSwitcher } from './layout';
+import SocialIcon from './socialIcons';
 
 // ─── Inline Styles ────────────────────────────────────────────────────────────
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap');
-  @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -111,6 +112,16 @@ const styles = `
     z-index: 5;
     pointer-events: auto;   /* enable only active form */
     animation: showForm 0.65s;
+  }
+
+  /* Entrance: the dark backdrop fades in, then the card rises into place. */
+  .auth-page { animation: authFade 0.3s ease-out both; }
+  .auth-wrapper { animation: authRise 0.5s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+  @keyframes authFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes authRise { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes authFormIn { from { opacity: 0; transform: translateX(var(--from-x, 16px)); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .auth-page, .auth-wrapper, .auth-form-box { animation: none !important; }
   }
 
   @keyframes showForm {
@@ -379,7 +390,10 @@ const styles = `
     .auth-form-box { position: static !important; width: 100% !important; transform: none !important; opacity: 1 !important; transition: none !important; }
     .register-form-box { display: none; }
     .auth-wrapper.panel-active .login-form-box    { display: none !important; }
-    .auth-wrapper.panel-active .register-form-box { display: flex !important; animation: none !important; }
+    .auth-wrapper.panel-active .register-form-box { display: flex !important; }
+    /* Phones: the incoming form slides in from the side it is "coming from". */
+    .auth-wrapper.switched .login-form-box { --from-x: -16px; animation: authFormIn 0.3s cubic-bezier(0.22,1,0.36,1) both !important; }
+    .auth-wrapper.switched.panel-active .register-form-box { --from-x: 16px; animation: authFormIn 0.3s cubic-bezier(0.22,1,0.36,1) both !important; }
     .slide-panel-wrapper { display: none !important; }
     form { padding: 32px 24px; }
     .mobile-switch { display: block; }
@@ -443,7 +457,7 @@ function SocialButtons({ disabled, onSelect }) {
             disabled={disabled}
             onClick={() => onSelect(p)}
           >
-            <i className={p.icon} aria-hidden="true"></i>
+            <SocialIcon provider={p.id} />
           </button>
         ))}
       </div>
@@ -467,10 +481,19 @@ function Notice({ notice }) {
 }
 
 // ─── Shared Auth Component ────────────────────────────────────────────────────
-function Auth({ initialPanel = 'login' }) {
+function Auth() {
   const { status, profileStatus, home } = useAuth();
   const { t } = useI18n();
-  const [panelActive, setPanelActive] = useState(initialPanel === 'register');
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // /login and /register are the same screen; the URL decides which form is showing, so the
+  // tab title, Back button and shared links stay correct while the forms slide between each other.
+  const panelActive = pathname === '/register';
+  const [switched, setSwitched] = useState(false);
+  const setPanelActive = (toRegister) => {
+    setSwitched(true);
+    navigate(toRegister ? '/register' : '/login', { replace: true });
+  };
 
   // Login state
   const [loginEmail, setLoginEmail] = useState('');
@@ -494,11 +517,14 @@ function Auth({ initialPanel = 'login' }) {
     return () => clearTimeout(id);
   }, [resendWait]);
 
+  useSignInTransition();
+
   // Signed in (password, social or email link): go to the right home once the role is known.
+  // The branded sign-in cover stays up until that page is on screen.
   if (status === 'signedIn') {
     if (profileStatus === 'error') return <ProfileLoadError />;
     if (profileStatus === 'ready') return <Navigate to={home} replace />;
-    return <FullPageLoader message={t('Signing you in… (the server may take up to 30 seconds to wake up)')} />;
+    return <div className={SIGN_IN_BACKDROP_CLASS} aria-hidden="true" />;
   }
 
   // Shows a countdown so people do not burn through the email limit by tapping repeatedly.
@@ -526,6 +552,7 @@ function Auth({ initialPanel = 'login' }) {
     e.preventDefault();
     setLoginNotice(null);
     setLoginLoading(true);
+    prefetchRoute('/dashboard'); // most accounts land there; fetch it while the password is checked
     const email = loginEmail.trim();
     const { error } = await supabase.auth.signInWithPassword({ email, password: loginPassword });
     setLoginLoading(false);
@@ -623,7 +650,7 @@ function Auth({ initialPanel = 'login' }) {
             <LeafSVG color={l.color} size={l.size} />
           </div>
         ))}
-        <div className={`auth-wrapper${panelActive ? ' panel-active' : ''}`}>
+        <div className={`auth-wrapper${panelActive ? ' panel-active' : ''}${switched ? ' switched' : ''}`}>
           {/* ══ Register Form ══ */}
           <div className="auth-form-box register-form-box">
             <form onSubmit={handleRegister}>
@@ -745,5 +772,4 @@ function Auth({ initialPanel = 'login' }) {
   );
 }
 // ─── Named exports (matches App.jsx imports) ──────────────────────────────────
-export function Login() { return <Auth initialPanel="login" />; }
-export function Register() { return <Auth initialPanel="register" />; }
+export default Auth;

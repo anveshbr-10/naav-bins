@@ -6,18 +6,46 @@
    Naav Bins design tokens
    ========================================================================== */
 :root {
-  --page: #f8faf9;
+  /* Light theme: refreshed "sage paper" palette. Softer, slightly warm neutrals and a
+     deeper forest-emerald brand colour instead of the old flat grey + bright green. */
+  --page: #f5f7f4;
   --surface: #ffffff;
-  --surface-2: #f1f5f3;
-  --surface-3: #e5ebe8;
-  --border: #e8eeeb;
-  --border-strong: #d3ddd8;
-  --text: #111a16;
-  --text-2: #374641;
-  --text-3: #55655f;
-  --text-muted: #66756f;
-  --focus: #16a34a;
+  --surface-2: #edf2ee;
+  --surface-3: #e1e9e3;
+  --border: #e2e9e4;
+  --border-strong: #cbd7cf;
+  --text: #0f1d17;
+  --text-2: #2c3d35;
+  --text-3: #4b5d55;
+  --text-muted: #627169;
+  --focus: #137a4b;
+  --brand: #137a4b;
+  --brand-strong: #0f6640;
+  --brand-soft: #e3f1e8;
+  --brand-text: #0f6640;
   color-scheme: light;
+
+  /* shadcn/ui tokens (HSL channels) */
+  --radius: 0.75rem;
+  --sh-background: 105 14% 96%;
+  --sh-foreground: 154 32% 9%;
+  --sh-card: 0 0% 100%;
+  --sh-card-foreground: 154 32% 9%;
+  --sh-popover: 0 0% 100%;
+  --sh-popover-foreground: 154 32% 9%;
+  --sh-primary: 153 73% 28%;
+  --sh-primary-foreground: 0 0% 100%;
+  --sh-secondary: 132 17% 94%;
+  --sh-secondary-foreground: 154 32% 12%;
+  --sh-muted: 132 17% 94%;
+  --sh-muted-foreground: 152 7% 41%;
+  --sh-accent: 140 29% 93%;
+  --sh-accent-foreground: 152 69% 19%;
+  --sh-destructive: 0 72% 51%;
+  --sh-destructive-foreground: 0 0% 100%;
+  --sh-border: 137 13% 90%;
+  --sh-input: 140 12% 84%;
+  --sh-ring: 153 73% 28%;
 }
 
 html.dark {
@@ -32,7 +60,31 @@ html.dark {
   --text-3: #b0beb8;
   --text-muted: #93a39d;
   --focus: #4ade80;
+  --brand: #22c55e;
+  --brand-strong: #16a34a;
+  --brand-soft: rgb(34 197 94 / .13);
+  --brand-text: #4ade80;
   color-scheme: dark;
+
+  --sh-background: 163 23% 6%;
+  --sh-foreground: 153 17% 93%;
+  --sh-card: 160 18% 9%;
+  --sh-card-foreground: 153 17% 93%;
+  --sh-popover: 160 18% 9%;
+  --sh-popover-foreground: 153 17% 93%;
+  --sh-primary: 142 69% 58%;
+  --sh-primary-foreground: 144 80% 10%;
+  --sh-secondary: 158 17% 13%;
+  --sh-secondary-foreground: 153 17% 93%;
+  --sh-muted: 158 17% 13%;
+  --sh-muted-foreground: 157 8% 61%;
+  --sh-accent: 157 15% 17%;
+  --sh-accent-foreground: 153 17% 93%;
+  --sh-destructive: 0 63% 50%;
+  --sh-destructive-foreground: 0 0% 100%;
+  --sh-border: 159 17% 16%;
+  --sh-input: 155 15% 23%;
+  --sh-ring: 142 69% 58%;
 }
 
 @layer base {
@@ -71,6 +123,55 @@ html.dark {
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================================
+   Light theme refresh
+   Pages still use stock Tailwind grey/green utilities. In light mode they are
+   pointed at the palette above, the same way the dark theme remaps them below,
+   so the whole app picks up the new colours without touching every page.
+   ========================================================================== */
+html:not(.dark) .bg-gray-50, html:not(.dark) .bg-slate-50 { background-color: var(--page); }
+html:not(.dark) .bg-gray-100, html:not(.dark) .bg-slate-100 { background-color: var(--surface-2); }
+html:not(.dark) .bg-gray-200, html:not(.dark) .bg-slate-200 { background-color: var(--surface-3); }
+html:not(.dark) .hover\:bg-gray-50:hover, html:not(.dark) .hover\:bg-slate-50:hover { background-color: var(--surface-2); }
+html:not(.dark) .hover\:bg-gray-100:hover, html:not(.dark) .hover\:bg-slate-100:hover { background-color: var(--surface-3); }
+html:not(.dark) .text-gray-900, html:not(.dark) .text-slate-900,
+html:not(.dark) .text-gray-800, html:not(.dark) .text-slate-800 { color: var(--text); }
+html:not(.dark) .text-gray-700, html:not(.dark) .text-slate-700 { color: var(--text-2); }
+html:not(.dark) .text-gray-600, html:not(.dark) .text-slate-600 { color: var(--text-3); }
+html:not(.dark) .text-gray-500, html:not(.dark) .text-slate-500 { color: var(--text-muted); }
+html:not(.dark) .border-gray-100, html:not(.dark) .border-slate-100 { border-color: var(--border); }
+html:not(.dark) .border-gray-200, html:not(.dark) .border-slate-200 { border-color: var(--border-strong); }
+html:not(.dark) .bg-green-600 { background-color: var(--brand); }
+html:not(.dark) .bg-green-700, html:not(.dark) .hover\:bg-green-700:hover { background-color: var(--brand-strong); }
+html:not(.dark) .bg-green-50, html:not(.dark) .bg-green-100 { background-color: var(--brand-soft); }
+html:not(.dark) .text-green-600, html:not(.dark) .text-green-700,
+html:not(.dark) .hover\:text-green-700:hover { color: var(--brand-text); }
+
+/* Loading placeholders: a soft sheen that sweeps across the block. */
+.skeleton-shimmer { position: relative; overflow: hidden; }
+.skeleton-shimmer::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent);
+  animation: shimmer 1.6s infinite;
+}
+html.dark .skeleton-shimmer::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .05), transparent); }
+
+html { scroll-behavior: smooth; }
+
+/* Light/dark switch: a gentle cross-fade of the whole page (see ThemeProvider). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Fallback for browsers without View Transitions. */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, fill 0.35s ease !important;
 }
 
 /* ==========================================================================

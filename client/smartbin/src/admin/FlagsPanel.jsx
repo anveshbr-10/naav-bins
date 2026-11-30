@@ -4,7 +4,7 @@ import api, { apiErrorMessage } from '../api';
 import { useI18n, tk } from '../i18n';
 import { formatDateTime } from '../format';
 import { useAdminData, useAuthErrorHandler } from './useAdminApi';
-import { Panel, Loading, LoadError, Pill, buttonGhost } from './ui';
+import { Panel, Loading, LoadError, Pill, Segmented, buttonGhost } from './ui';
 import { FLAG_INFO } from './flagInfo';
 
 const SEVERITY = {
@@ -50,12 +50,8 @@ export default function FlagsPanel({ onChanged }) {
       title={t('Fraud flags')}
       subtitle={t('Raised automatically by the QR, geofence, photo and rate-limit checks. Confirm to keep a record, or block the account.')}
       actions={
-        <div role="group" aria-label={t('Show')} className="inline-flex rounded-lg bg-slate-100 p-1">
-          {[['open', tk('Open')], ['all', tk('All')]].map(([id, label]) => (
-            <button key={id} onClick={() => setScope(id)} aria-pressed={scope === id}
-              className={`px-3 py-1.5 rounded-md text-xs font-bold ${scope === id ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}>{t(label)}</button>
-          ))}
-        </div>
+        <Segmented label={t('Show')} value={scope} onChange={setScope}
+          options={[{ id: 'open', label: t('Open') }, { id: 'all', label: t('All') }]} />
       }
     >
       {error && <p role="alert" className="m-4 text-sm text-red-600 bg-red-50 rounded-lg p-3">{error}</p>}

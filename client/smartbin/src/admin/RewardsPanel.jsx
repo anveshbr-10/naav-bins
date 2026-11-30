@@ -30,7 +30,7 @@ function Row({ cells, initial, onSave }) {
   };
 
   return (
-    <tr className="align-middle">
+    <tr className="transition-colors duration-150 hover:bg-muted/60 align-middle">
       {cells(form, setForm)}
       <td className="p-3 text-right whitespace-nowrap">
         <button onClick={save} disabled={!dirty || busy} className={buttonPrimary} aria-label={t('Save')}>

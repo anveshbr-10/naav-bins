@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { Search, ArrowUpRight, Download, X, Recycle, ShieldAlert, Ban, Store, Loader2, Scale, IndianRupee } from 'lucide-react';
 import api, { apiErrorMessage } from '../api';
 import { useI18n, tk, localized } from '../i18n';
-import useDialog from '../useDialog';
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { formatCo2, formatCount, formatDate, formatDateTime, formatInr, formatKg } from '../format';
 import { WASTE_BY_NAME } from '../waste';
 import { useAdminData, useAuthErrorHandler } from './useAdminApi';
+import { Button } from '@/components/ui/button';
 import { Panel, Loading, LoadError, Pill, buttonGhost, inputClass } from './ui';
 import { FLAG_INFO } from './flagInfo';
 
@@ -30,7 +31,9 @@ function csvCell(value) {
 function UserDrawer({ userId, vendors, onClose, onChanged }) {
   const { t, lang } = useI18n();
   const [vendorId, setVendorId] = useState('');
-  const ref = useDialog(onClose);
+  const [open, setOpen] = useState(true);
+  // Let the sheet slide out before the parent unmounts it.
+  const close = () => { setOpen(false); setTimeout(onClose, 250); };
   const handleAuthError = useAuthErrorHandler();
   const { status, data, reload } = useAdminData(`/api/admin/users/${userId}`);
   const [busy, setBusy] = useState(false);
@@ -56,16 +59,15 @@ function UserDrawer({ userId, vendors, onClose, onChanged }) {
     return v ? localized(v, 'name', lang) : id || '—';
   };
   return (
-    <div className="fixed inset-0 z-[1050] flex justify-end bg-black/40" onClick={onClose}>
-      <aside ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="user-detail-title"
-        className="bg-white w-full max-w-lg h-full overflow-y-auto shadow-2xl outline-none" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 border-b border-slate-100 flex items-start justify-between gap-4 sticky top-0 bg-white z-10">
+    <Sheet open={open} onOpenChange={(next) => { if (!next) close(); }}>
+      <SheetContent side="right" hideClose className="w-full sm:max-w-lg p-0 overflow-y-auto gap-0">
+        <div className="p-6 border-b border-border flex items-start justify-between gap-4 sticky top-0 bg-background/95 backdrop-blur z-10">
           <div className="min-w-0">
-            <h2 id="user-detail-title" className="text-xl font-bold text-slate-800 truncate">{u?.name || '—'}</h2>
-            <p className="text-sm text-slate-500 truncate">{u?.email}</p>
+            <SheetTitle className="text-xl font-bold text-foreground truncate">{u?.name || '—'}</SheetTitle>
+            <SheetDescription className="text-sm text-muted-foreground truncate">{u?.email}</SheetDescription>
             {u && <p className="text-xs text-slate-400 mt-1">{t(ROLE_LABEL[u.role] || u.role)}{u.role === 'vendor' ? ` · ${vendorName(u.vendor_id)}` : ''} · {t('Joined {date}', { date: formatDate(u.createdAt) })}</p>}
           </div>
-          <button onClick={onClose} aria-label={t('Close')} className="text-slate-400 hover:text-slate-700"><X size={22} /></button>
+          <Button variant="ghost" size="icon-sm" onClick={close} aria-label={t('Close')}><X size={20} aria-hidden="true" /></Button>
         </div>
 
         {status === 'loading' && !data && <Loading />}
@@ -161,8 +163,8 @@ function UserDrawer({ userId, vendors, onClose, onChanged }) {
             </div>
           </>
         )}
-      </aside>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -227,7 +229,7 @@ export default function UsersPanel({ onChanged }) {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((u) => (
-                  <tr key={u.id} className="hover:bg-indigo-50/30">
+                  <tr key={u.id} className="transition-colors duration-150 hover:bg-muted/60">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
@@ -252,7 +254,7 @@ export default function UsersPanel({ onChanged }) {
                     <td className="p-4 text-slate-600">{formatCo2(u.impact?.co2Kg)}</td>
                     <td className="p-4 text-slate-500 text-sm">{formatDate(u.createdAt)}</td>
                     <td className="p-4 text-right">
-                      <button onClick={() => setSelected(u.id)} aria-label={t('View {email}', { email: u.email })} className="text-slate-400 hover:text-indigo-600"><ArrowUpRight size={20} /></button>
+                      <button onClick={() => setSelected(u.id)} aria-label={t('View {email}', { email: u.email })} className="p-1 rounded-md text-slate-400 transition-colors hover:text-primary hover:bg-accent"><ArrowUpRight size={20} /></button>
                     </td>
                   </tr>
                 ))}
@@ -264,7 +266,7 @@ export default function UsersPanel({ onChanged }) {
           </div>
           <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center">
             <span className="text-sm text-slate-500">{t('Showing {n} records', { n: filtered.length })}</span>
-            <button onClick={exportCsv} disabled={!filtered.length} className="flex items-center gap-2 text-sm font-bold text-indigo-600 hover:bg-indigo-50 px-3 py-2 rounded-lg disabled:opacity-40">
+            <button onClick={exportCsv} disabled={!filtered.length} className="flex items-center gap-2 text-sm font-bold text-primary hover:bg-accent px-3 py-2 rounded-lg transition-[background-color,transform] active:scale-[0.97] disabled:opacity-40">
               <Download size={16} /> {t('Export CSV')}
             </button>
           </div>

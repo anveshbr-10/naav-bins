@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 
 // Each build gets its own service-worker cache version, so a deploy never serves stale files
 // and old caches are cleaned up automatically. Uses the commit on Vercel, a timestamp locally.
@@ -47,6 +48,7 @@ function i18nAutoSync() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), stampServiceWorker(), i18nAutoSync()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     // The AI runtime (TensorFlow.js, ~1.2 MB) is one indivisible library. It is only downloaded
     // when the scanner opens, so it is allowed past the default 500 kB warning.
@@ -66,6 +68,8 @@ export default defineConfig({
           if (id.includes('leaflet')) return 'vendor-map'
           if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) return 'vendor-charts'
           if (id.includes('@supabase')) return 'vendor-supabase'
+          if (/node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return 'vendor-motion'
+          if (id.includes('@radix-ui') || id.includes('@floating-ui') || id.includes('sonner') || id.includes('vaul') || id.includes('react-remove-scroll')) return 'vendor-ui'
           return undefined
         },
       },

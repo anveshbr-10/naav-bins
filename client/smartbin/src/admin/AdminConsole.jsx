@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Button } from '@/components/ui/button';
+import { DURATION, EASE_OUT, indicatorTransition } from '@/lib/motion';
 import {
   ShieldCheck, RefreshCw, Gauge, Trash2, Percent, ShieldAlert, Landmark, Users, Leaf, Store,
   LayoutDashboard, Boxes, Coins, Wallet, UserX,
@@ -38,12 +41,13 @@ export default function AdminConsole() {
   const ops = useAdminData('/api/admin/ops', { days });
 
   const refresh = () => { overview.reload(); ops.reload(); };
+  const refreshing = overview.status === 'loading' || ops.status === 'loading';
   const o = overview.data;
   const totals = ops.data?.totals;
 
   return (
     <AppShell footer={false}>
-      <div className="bg-white border-b border-slate-200">
+      <div className="bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-5 flex justify-between items-center gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="bg-indigo-600 p-2 rounded-lg flex-shrink-0"><ShieldCheck className="text-white w-6 h-6" aria-hidden="true" /></div>
@@ -54,13 +58,16 @@ export default function AdminConsole() {
           </div>
           <div className="flex items-center gap-2">
             <label className="sr-only" htmlFor="ops-days">{t('Reporting period')}</label>
-            <select id="ops-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className="p-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700">
+            <select id="ops-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-9 px-2 rounded-lg border border-input bg-background text-sm text-foreground shadow-sm transition-colors hover:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {[1, 7, 30, 90].map((d) => <option key={d} value={d}>{t('Last {n} days', { n: d })}</option>)}
             </select>
-            <Link to="/counter" className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100"><Store size={16} /> {t('Counter')}</Link>
-            <button onClick={refresh} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-indigo-600 hover:bg-slate-100">
-              <RefreshCw size={16} aria-hidden="true" /> <span className="hidden sm:inline">{t('Refresh')}</span>
-            </button>
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex h-9">
+              <Link to="/counter"><Store size={16} aria-hidden="true" /> {t('Counter')}</Link>
+            </Button>
+            <Button variant="ghost" size="sm" onClick={refresh} className="group h-9">
+              <RefreshCw size={16} aria-hidden="true" className={`transition-transform duration-500 group-hover:rotate-180 ${refreshing ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">{t('Refresh')}</span>
+            </Button>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-4 md:px-8 overflow-x-auto">
@@ -69,7 +76,8 @@ export default function AdminConsole() {
               const Icon = icon;
               return (
                 <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-                  className={`flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 whitespace-nowrap transition ${tab === id ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+                  className={`relative flex items-center gap-2 px-4 py-3 text-sm font-bold whitespace-nowrap rounded-t-lg transition-colors ${tab === id ? 'text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'}`}>
+                  {tab === id && <motion.span layoutId="admin-tab" transition={indicatorTransition} className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" aria-hidden="true" />}
                   <Icon size={16} aria-hidden="true" /> {t(label)}
                   {id === 'flags' && o?.openFlags > 0 && <span className="ml-1 px-1.5 rounded-full bg-red-600 text-white text-[11px]">{o.openFlags}</span>}
                 </button>
@@ -79,7 +87,14 @@ export default function AdminConsole() {
         </div>
       </div>
 
-      <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={tab}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
+        exit={{ opacity: 0, transition: { duration: DURATION.fast } }}
+        className="p-4 md:p-8 max-w-7xl mx-auto space-y-6"
+      >
         {tab === 'overview' && (
           <>
             {(overview.status === 'error' || ops.status === 'error') && <LoadError onRetry={refresh} />}
@@ -120,7 +135,8 @@ export default function AdminConsole() {
         {tab === 'payments' && <PaymentsPanel />}
         {tab === 'rewards' && <RewardsPanel />}
         {tab === 'deleted' && <DeletedPanel />}
-      </div>
+      </motion.div>
+      </AnimatePresence>
     </AppShell>
   );
 }

@@ -8,6 +8,10 @@ import { supabase, AUTH_REDIRECTS, authErrorMessage } from './supabase';
 import { useAuth } from './authContext';
 import { useI18n, tk } from './i18n';
 import { LanguageSwitcher } from './layout';
+import { prefetchProps } from './routes';
+import { motion } from 'motion/react';
+import { pageVariants } from '@/lib/motion';
+import useSignInTransition, { SIGN_IN_BACKDROP_CLASS } from './useSignInTransition';
 
 // Errors that Supabase puts in the redirect URL (e.g. expired email link, cancelled social login).
 function readUrlError() {
@@ -25,14 +29,14 @@ function AuthCard({ icon, title, children }) {
     <div className="min-h-dvh flex items-center justify-center bg-[#0d2a1a] p-4 sm:p-5 relative">
       <div className="absolute top-4 left-4"><BackButton tone="light" /></div>
       <div className="absolute top-4 right-4"><LanguageSwitcher tone="light" /></div>
-      <main className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8">
+      <motion.main variants={pageVariants} initial="initial" animate="animate" className="bg-card text-card-foreground w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8">
         <Link to="/" aria-label={t('{brand} home', { brand: BRAND_NAME })} className="inline-flex mb-6 rounded-lg">
           <Logo size={30} textClassName="text-lg" />
         </Link>
         <div className="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center mb-4" aria-hidden="true">{icon}</div>
         <h1 className="text-2xl font-bold text-gray-800 mb-2">{title}</h1>
         {children}
-      </main>
+      </motion.main>
     </div>
   );
 }
@@ -40,10 +44,15 @@ function AuthCard({ icon, title, children }) {
 export function FullPageLoader({ message = tk('Loading…') }) {
   const { t } = useI18n();
   return (
-    <div role="status" className="flex flex-col min-h-dvh items-center justify-center gap-3 text-gray-600 px-4 text-center">
-      <Loader2 className="animate-spin text-green-600" size={40} aria-hidden="true" />
+    <motion.div
+      role="status"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: { delay: 0.15, duration: 0.2 } }}
+      className="flex flex-col min-h-dvh items-center justify-center gap-3 text-muted-foreground px-4 text-center bg-background"
+    >
+      <Loader2 className="animate-spin text-primary" size={36} aria-hidden="true" />
       <p className="font-semibold">{t(message)}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -72,22 +81,24 @@ export function AuthCallback() {
   const { status, profileStatus, home } = useAuth();
   const { t } = useI18n();
   const [urlError] = useState(readUrlError);
+  useSignInTransition();
 
   if (urlError && status !== 'signedIn') {
     return (
       <AuthCard icon={<AlertTriangle />} title={t('Sign-in not completed')}>
         <p className="text-gray-600 text-sm">{urlError}</p>
-        <Link to="/login" className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
+        <Link to="/login" {...prefetchProps('/login')} className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
       </AuthCard>
     );
   }
-  if (status === 'loading' || (status === 'signedIn' && profileStatus === 'loading')) return <FullPageLoader message={tk('Signing you in…')} />;
+  if (status === 'loading') return <FullPageLoader message={tk('Signing you in…')} />;
+  if (status === 'signedIn' && profileStatus === 'loading') return <div className={SIGN_IN_BACKDROP_CLASS} aria-hidden="true" />;
   if (status === 'signedIn' && profileStatus === 'error') return <ProfileLoadError />;
   if (status === 'signedIn') return <Navigate to={home} replace />;
   return (
     <AuthCard icon={<AlertTriangle />} title={t('Link invalid or expired')}>
       <p className="text-gray-600 text-sm">{t('Please sign in again, or request a new email from the sign-in page.')}</p>
-      <Link to="/login" className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
+      <Link to="/login" {...prefetchProps('/login')} className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
     </AuthCard>
   );
 }
@@ -117,7 +128,7 @@ export function ForgotPassword() {
         <p className="text-gray-600 text-sm">
           {t('If an account exists for {email}, we have sent a link to reset your password. The link works once and expires soon.', { email: email.trim() })}
         </p>
-        <Link to="/login" className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
+        <Link to="/login" {...prefetchProps('/login')} className="block text-center mt-6 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">{t('Back to sign in')}</Link>
       </AuthCard>
     );
   }
@@ -136,7 +147,7 @@ export function ForgotPassword() {
           {state === 'sending' ? <><Loader2 size={18} className="animate-spin" /> {t('Sending…')}</> : t('Send reset link')}
         </button>
       </form>
-      <Link to="/login" className="block text-center text-sm text-green-700 mt-5 hover:underline">{t('Back to sign in')}</Link>
+      <Link to="/login" {...prefetchProps('/login')} className="block text-center text-sm text-green-700 mt-5 hover:underline">{t('Back to sign in')}</Link>
     </AuthCard>
   );
 }

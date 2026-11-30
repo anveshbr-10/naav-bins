@@ -23,7 +23,13 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // The core rule does not see JSX usage; capitalised names and `motion` (<motion.div>) are components.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)' }],
     },
+  },
+  {
+    // shadcn/ui files (and the admin kit built on them) export style helpers next to components.
+    files: ['src/components/ui/**/*.jsx', 'src/components/ResponsiveDialog.jsx', 'src/admin/ui.jsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

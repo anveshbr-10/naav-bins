@@ -1,4 +1,5 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
+import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import AuthProvider from './AuthProvider';
 import ThemeProvider from './ThemeProvider';
@@ -8,20 +9,15 @@ import { useI18n, tk } from './i18n';
 import Landing from './landing';
 import { AuthCallback, ForgotPassword, ResetPassword, FullPageLoader, ProfileLoadError } from './authPages';
 import { BRAND_NAME } from './brand';
+import { pages } from './routes';
+import RouteFallback from '@/components/PageSkeleton';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import AuthTransitionOverlay from '@/components/AuthTransitionOverlay';
 
-// Every page except the landing page is loaded on demand. The heavy ones matter most:
-// the scanner pulls in the AI model runtime, the map Leaflet, and the dashboard/console charts.
-const About = lazy(() => import('./about'));
-const Dashboard = lazy(() => import('./dashboard'));
-const Scanner = lazy(() => import('./scanner'));
-const Admin = lazy(() => import('./admin/AdminConsole'));
-const Counter = lazy(() => import('./counter'));
-const Leagues = lazy(() => import('./leaderboard'));
-const BinMap = lazy(() => import('./binMap'));
-const BinDisplay = lazy(() => import('./binDisplay'));
-const Profile = lazy(() => import('./profile'));
-const Login = lazy(() => import('./auth').then((m) => ({ default: m.Login })));
-const Register = lazy(() => import('./auth').then((m) => ({ default: m.Register })));
+// Every page except the landing page is loaded on demand (see routes.js). The heavy ones matter
+// most: the scanner pulls in the AI model runtime, the map Leaflet, and the dashboard/console charts.
+const { About, Dashboard, Scanner, Admin, Counter, Leagues, BinMap, BinDisplay, Profile, AuthPage } = pages;
 
 const TITLES = {
   '/login': tk('Log in'),
@@ -49,7 +45,8 @@ function RouteEffects() {
     const title = TITLES[pathname];
     document.title = title ? `${t(title)} · ${BRAND_NAME}` : `${BRAND_NAME} · ${t('Scan. Sort. Earn.')}`;
   }, [pathname, t]);
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // 'instant' overrides the page-wide smooth scrolling: the new page should simply start at the top.
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, [pathname]);
   return null;
 }
 
@@ -71,13 +68,15 @@ function App() {
     <ThemeProvider>
       <I18nProvider>
         <AuthProvider>
+          <MotionConfig reducedMotion="user">
+          <TooltipProvider delayDuration={300}>
           <BrowserRouter>
             <RouteEffects />
-            <Suspense fallback={<FullPageLoader />}>
+            <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<Landing />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
+                <Route path="/login" element={<AuthPage />} />
+                <Route path="/register" element={<AuthPage />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
@@ -95,7 +94,11 @@ function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
+            <Toaster />
+            <AuthTransitionOverlay />
           </BrowserRouter>
+          </TooltipProvider>
+          </MotionConfig>
         </AuthProvider>
       </I18nProvider>
     </ThemeProvider>

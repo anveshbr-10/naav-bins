@@ -118,7 +118,7 @@ export default function PaymentsPanel() {
               {rows.map((p) => {
                 const [label, style] = STATUS[p.status] || [p.status, STATUS.Expired[1]];
                 return (
-                  <tr key={p.code}>
+                  <tr key={p.code} className="transition-colors duration-150 hover:bg-muted/60">
                     <td className="p-3 font-mono text-xs">{p.code}</td>
                     <td className="p-3"><p className="font-semibold text-slate-800">{p.userName || '—'}</p><p className="text-xs text-slate-500">{p.userEmail}</p></td>
                     <td className="p-3 text-slate-600">{p.vendorName || p.vendor_id}<p className="text-xs text-slate-400">{p.staff_email || ''}</p></td>

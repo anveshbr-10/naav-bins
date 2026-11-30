@@ -6,7 +6,7 @@ import api, { apiErrorMessage } from '../api';
 import { useI18n, tk, translate } from '../i18n';
 import { streamOf } from '../waste';
 import { useAuthErrorHandler } from './useAdminApi';
-import { Panel, buttonPrimary, inputClass } from './ui';
+import { Panel, Segmented, buttonPrimary, inputClass } from './ui';
 import { fillBandColor } from './fill';
 
 const LAYERS = [
@@ -158,14 +158,8 @@ export default function OpsMap({ bins, depot }) {
         title={t('Fleet map')}
         subtitle={t('Glow size and colour show the selected metric. Marker ring = waste stream.')}
         actions={
-          <div role="group" aria-label={t('Heat layer')} className="inline-flex rounded-lg bg-slate-100 p-1">
-            {LAYERS.map((l) => (
-              <button key={l.id} onClick={() => setLayer(l.id)} aria-pressed={layer === l.id}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold ${layer === l.id ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}>
-                {t(l.label)}
-              </button>
-            ))}
-          </div>
+          <Segmented label={t('Heat layer')} value={layer} onChange={setLayer}
+            options={LAYERS.map((l) => ({ id: l.id, label: t(l.label) }))} />
         }
       >
         <div className="relative h-[420px]">

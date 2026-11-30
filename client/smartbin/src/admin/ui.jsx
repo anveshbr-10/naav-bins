@@ -1,12 +1,16 @@
 import { FILL_PARTIAL, FILL_FULL } from './fill';
-import React from 'react';
-import { Loader2, RefreshCw, WifiOff, X } from 'lucide-react';
-import useDialog from '../useDialog';
+import React, { useId } from 'react';
+import { RefreshCw, WifiOff } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useI18n } from '../i18n';
+import ResponsiveDialog from '@/components/ResponsiveDialog';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { itemVariants, indicatorTransition } from '@/lib/motion';
 
 export function Panel({ title, subtitle, actions, children, className = '' }) {
   return (
-    <section className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${className}`}>
+    <motion.section variants={itemVariants} initial="initial" animate="animate" className={`bg-card text-card-foreground rounded-2xl shadow-sm border border-border overflow-hidden ${className}`}>
       {(title || actions) && (
         <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
@@ -17,30 +21,37 @@ export function Panel({ title, subtitle, actions, children, className = '' }) {
         </div>
       )}
       {children}
-    </section>
+    </motion.section>
   );
 }
 
 export function Stat({ icon, tint, label, value, note }) {
   const Icon = icon;
   return (
-    <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between gap-3">
+    <motion.div variants={itemVariants} initial="initial" animate="animate" className="bg-card p-5 rounded-2xl shadow-sm border border-border flex items-center justify-between gap-3 transition-shadow hover:shadow-md">
       <div className="min-w-0">
         <p className="text-sm font-medium text-slate-500 mb-1 truncate">{label}</p>
         <p className="text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums">{value}</p>
         {note && <p className="text-xs text-slate-400 truncate">{note}</p>}
       </div>
       <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${tint}`}><Icon size={22} aria-hidden="true" /></div>
-    </div>
+    </motion.div>
   );
 }
 
 export function Loading({ label }) {
   const { t } = useI18n();
   return (
-    <div role="status" className="flex flex-col items-center justify-center py-16 text-slate-500 gap-3">
-      <Loader2 className="animate-spin text-indigo-600" size={32} />
-      <p className="font-medium">{label || t('Loading…')}</p>
+    <div role="status" aria-label={label || t('Loading…')} className="p-4 sm:p-6 space-y-3">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="h-10 w-10 rounded-full flex-shrink-0" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -52,33 +63,44 @@ export function LoadError({ onRetry }) {
       <WifiOff className="text-slate-400" size={36} />
       <p className="font-bold text-slate-800">{t('Could not load this section')}</p>
       <p className="text-sm text-slate-500">{t('The server may be waking up. Please try again.')}</p>
-      <button onClick={onRetry} className="mt-2 inline-flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-indigo-700">
-        <RefreshCw size={16} /> {t('Try again')}
-      </button>
+      <Button onClick={onRetry} className="mt-2 font-bold">
+        <RefreshCw size={16} aria-hidden="true" /> {t('Try again')}
+      </Button>
     </div>
   );
 }
 
+// Admin dialogs: centred on larger screens, a bottom sheet on phones. Escape and outside clicks
+// are ignored while `busy` so a save in progress is not abandoned.
 export function Modal({ title, onClose, children, busy = false, wide = false }) {
-  const { t } = useI18n();
-  const ref = useDialog(onClose, !busy);
   return (
-    <div className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center bg-black/50 p-4" onClick={() => !busy && onClose()}>
-      <div
-        ref={ref}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={`bg-white outline-none w-full ${wide ? 'max-w-2xl' : 'max-w-md'} rounded-2xl shadow-2xl p-6 relative max-h-[90dvh] overflow-y-auto`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button onClick={onClose} disabled={busy} aria-label={t('Close')} className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 disabled:opacity-40">
-          <X size={20} />
-        </button>
-        <h2 className="text-xl font-bold text-slate-800 pr-8 mb-4">{title}</h2>
-        {children}
-      </div>
+    <ResponsiveDialog title={title} onClose={onClose} canClose={!busy} wide={wide}>
+      {children}
+    </ResponsiveDialog>
+  );
+}
+
+// Small toggle group (e.g. Open / All). The highlight slides to the chosen option.
+// options: [{ id, label }] with labels already translated.
+export function Segmented({ label, options, value, onChange }) {
+  const groupId = useId();
+  return (
+    <div role="group" aria-label={label} className="inline-flex rounded-lg bg-muted p-1">
+      {options.map((o) => {
+        const active = value === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onChange(o.id)}
+            aria-pressed={active}
+            className={`relative px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+          >
+            {active && <motion.span layoutId={`seg-${groupId}`} transition={indicatorTransition} className="absolute inset-0 rounded-md bg-card shadow-sm" aria-hidden="true" />}
+            <span className="relative">{o.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -109,7 +131,9 @@ export function FillBar({ level, source, inactive = false }) {
   );
 }
 
-export const inputClass = 'w-full p-2.5 border border-slate-300 bg-white rounded-lg text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none';
-export const buttonPrimary = 'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50';
-export const buttonGhost = 'inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50';
-export const buttonDanger = 'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50';
+// Class strings kept for the panels that style plain elements; they now come from the shadcn
+// Button/Input styles so every admin control matches the rest of the app.
+export const inputClass = 'w-full h-10 px-3 border border-input bg-background rounded-lg text-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
+export const buttonPrimary = buttonVariants({ size: 'sm', className: 'h-9 px-4 font-bold' });
+export const buttonGhost = buttonVariants({ variant: 'ghost', size: 'sm', className: 'h-9' });
+export const buttonDanger = buttonVariants({ variant: 'destructive', size: 'sm', className: 'h-9 px-4 font-bold' });

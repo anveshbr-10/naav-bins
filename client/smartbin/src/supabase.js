@@ -21,9 +21,9 @@ export const AUTH_REDIRECTS = {
 
 // Social providers shown on the sign-in screen (Supabase provider ids).
 export const SOCIAL_PROVIDERS = [
-  { id: 'google', label: 'Google', icon: 'fab fa-google' },
-  { id: 'facebook', label: 'Facebook', icon: 'fab fa-facebook-f' },
-  { id: 'linkedin_oidc', label: 'LinkedIn', icon: 'fab fa-linkedin-in' },
+  { id: 'google', label: 'Google' },
+  { id: 'facebook', label: 'Facebook' },
+  { id: 'linkedin_oidc', label: 'LinkedIn' },
 ];
 
 // Which providers are switched on in the Supabase dashboard (public endpoint), fetched once.

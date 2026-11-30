@@ -256,7 +256,7 @@ export default function BinsPanel({ bins, days, onChanged }) {
             {sorted.map((b) => {
               const stream = streamOf(b.stream);
               return (
-                <tr key={b.id} className="hover:bg-slate-50 align-top">
+                <tr key={b.id} className="transition-colors duration-150 hover:bg-muted/60 align-top">
                   <td className="p-4">
                     <p className="font-bold text-slate-800">{b.name}</p>
                     <div className="flex flex-wrap gap-1 mt-1">

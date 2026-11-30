@@ -28,7 +28,7 @@ export default function DeletedPanel() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {rows.map((a) => (
-                <tr key={a.id}>
+                <tr key={a.id} className="transition-colors duration-150 hover:bg-muted/60">
                   <td className="p-3">
                     <p className="font-semibold text-slate-800">{a.name || '—'}</p>
                     <p className="text-xs text-slate-500">{a.email}</p>
