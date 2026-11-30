@@ -192,7 +192,8 @@ naav-bins/
 │   │       └── fill.js         fill-level colour bands shared by the bins table and fleet map
 │   └── scripts/i18n-sync.mjs  extract strings, check and machine-translate translations
 └── server/                    Express API
-    ├── index.js               configuration, auth middleware, rate limits
+    ├── index.js               configuration and Supabase connection; starts the server
+    ├── app.js                 builds the Express app: auth middleware, rate limits, routes
     ├── routes/                public, user, admin (+ counter), device
     ├── lib/
     │   ├── rewards.js         deposit decisions and impact (pure)
@@ -212,7 +213,7 @@ naav-bins/
     ├── supabase/003_vendors.sql     campus counters (vendors), staff ↔ counter link
     ├── supabase/004_wallet_cashback.sql  campus wallet, payments, points ledger, reward programme, delayed cashback
     ├── supabase/005_account_deletion.sql students can delete their account; deposits and counter payments are kept, anonymised
-    └── test/                  unit tests; test/db/ runs the SQL scripts in PGlite
+    └── test/                  unit tests; test/db/ runs the SQL scripts in PGlite; test/routes/ calls the real API over HTTP on that database
 ```
 
 ## Run the full project from scratch
