@@ -91,6 +91,7 @@ Browser (React + Vite, hosted on Vercel)          Bin hardware (optional)
 - Users with impact, campus-wallet payments and flags, CSV export, and giving counter staff access to one specific counter.
 - **Vendors** tab: add, edit or switch off campus counters, set each counter's payment limits, see its staff and settlement (payments and ₹ owed to the vendor) with CSV export.
 - Reward table and campus wallet / cashback settings editor.
+- **Deleted accounts:** the security record of students who deleted their account (email, final balances, fraud flags), kept 2 years and then purged.
 - One-click fill marking per bin: **Partly full** (60%, stays open), **Full** (100%, closed to deposits and added to the route) and **Emptied** (resets to 0% and records the collection). See [Bin fill levels and status](#bin-fill-levels-and-status).
 
 **Sign-up email check**
@@ -210,6 +211,7 @@ naav-bins/
     ├── supabase/002_operations.sql  tables, functions and data migration for everything above
     ├── supabase/003_vendors.sql     campus counters (vendors), staff ↔ counter link
     ├── supabase/004_wallet_cashback.sql  campus wallet, payments, points ledger, reward programme, delayed cashback
+    ├── supabase/005_account_deletion.sql students can delete their account; deposits and counter payments are kept, anonymised
     └── test/                  unit tests; test/db/ runs the SQL scripts in PGlite
 ```
 
@@ -248,8 +250,9 @@ In Supabase, open **SQL Editor** and run each step as its own query, **in this o
 3. [`server/supabase/002_operations.sql`](server/supabase/002_operations.sql): bins, reward table, waste logs, campus groups, fraud flags, challenges.
 4. [`server/supabase/003_vendors.sql`](server/supabase/003_vendors.sql): the four default campus counters and the staff ↔ counter link.
 5. [`server/supabase/004_wallet_cashback.sql`](server/supabase/004_wallet_cashback.sql): campus wallet, payments, ledgers, reward programme and cashback. **The API needs this script.**
+6. [`server/supabase/005_account_deletion.sql`](server/supabase/005_account_deletion.sql): lets students delete their own account (**Profile → Delete account**). Their deposits and completed counter payments are kept without their identity, so bin statistics and vendor settlement stay correct. Their points leave the leagues and their team's totals. A security record (email, final balances, fraud flags) is kept for 2 years for admins only (**Console → Deleted accounts**), then purged automatically. Re-run it whenever you re-run 004.
 
-Scripts 002–004 are safe to run again. To check that the setup worked, this query should return 3 rows:
+Scripts 002–005 are safe to run again. To check that the setup worked, this query should return 3 rows:
 
 ```sql
 select table_name from information_schema.tables
@@ -319,6 +322,8 @@ Then try the full flow: scan a bin and deposit an item, redeem Eco-Points into t
    Then run [`server/supabase/003_vendors.sql`](server/supabase/003_vendors.sql) (all installs, idempotent). It creates the campus counters and links counter staff to them. ⚠️ Old `vendor` accounts that are not linked to a counter are moved back to `user`: give them access again from **Users → (user) → Give counter access**. Deploy the new API right after it.
 
    Then run [`server/supabase/004_wallet_cashback.sql`](server/supabase/004_wallet_cashback.sql) (all installs, idempotent). It adds the campus wallet (payments, points ledger), the reward programme and delayed cashback. It also locks deposits to points only and removes the old fixed vouchers and UPI withdrawals (the `reward_catalog` and `redemptions` tables and their functions). **The API requires this script:** run it before deploying, and re-run it after updating (it is idempotent).
+
+   Then run [`server/supabase/005_account_deletion.sql`](server/supabase/005_account_deletion.sql) (all installs, idempotent), and again every time you re-run 004. Without it, deleting an account would also delete that student's deposits (skewing bin statistics) and counter payments (from the vendor's settlement).
 2. **Authentication → Sign In / Providers → Email:** enabled, with **Confirm email** on. Minimum password length 8.
 3. **Authentication → URL Configuration:** Site URL `https://naav-bins.vercel.app`; Redirect URLs `https://naav-bins.vercel.app/**` and `http://localhost:5173/**`.
 4. **Social providers (optional):** enable Google, Facebook and LinkedIn (OIDC) and register `https://<project-ref>.supabase.co/auth/v1/callback` with each provider.

@@ -395,16 +395,30 @@ module.exports = function adminRoutes(ctx) {
 
     // ---------------- fraud flags ----------------
     app.get('/api/admin/flags', ...admin, async (req, res) => {
-        let q = supabase.from('fraud_flags').select('*, user_profiles(name, email, is_blocked)').order('created_at', { ascending: false }).limit(500);
+        let q = supabase.from('fraud_flags').select('*, user_profiles(name, email, is_blocked), deleted_accounts(name, email)').order('created_at', { ascending: false }).limit(500);
         if (req.query.scope !== 'all') q = q.is('resolved_at', null);
         const { data, error } = await q;
         if (error) throw error;
         res.json({
             status: 'ok',
-            flags: (data || []).map(({ user_profiles: u, ...f }) => ({
-                ...f, userName: u ? u.name : null, userEmail: u ? u.email : null, userBlocked: u ? u.is_blocked : null,
+            flags: (data || []).map(({ user_profiles: u, deleted_accounts: d, ...f }) => ({
+                ...f,
+                userName: u ? u.name : d ? d.name : null,
+                userEmail: u ? u.email : d ? d.email : null,
+                userBlocked: u ? u.is_blocked : null,
+                userDeleted: !u && !!d,
             })),
         });
+    });
+
+    // Security record of students who deleted their account (kept 2 years, then purged).
+    app.get('/api/admin/deleted-accounts', ...admin, async (req, res) => {
+        const { error: purgeError } = await supabase.rpc('naav_purge_deleted_accounts');
+        if (purgeError) throw purgeError;
+        const { data, error } = await supabase.from('deleted_accounts').select('*')
+            .order('deleted_at', { ascending: false }).limit(500);
+        if (error) throw error;
+        res.json({ status: 'ok', accounts: data || [] });
     });
 
     app.post('/api/admin/flags/:id/resolve', ...adminWrite, async (req, res) => {

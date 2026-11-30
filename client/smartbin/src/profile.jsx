@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { UserRound, Settings, Users, KeyRound, LogOut, Loader2, Check, Mail, Palette, Languages } from 'lucide-react';
+import { UserRound, Settings, Users, KeyRound, LogOut, Loader2, Check, Mail, Palette, Languages, Trash2 } from 'lucide-react';
+import { formatInr, formatCount } from './format';
 import api, { apiErrorMessage } from './api';
 import { supabase, AUTH_REDIRECTS, authErrorMessage } from './supabase';
 import { useAuth } from './authContext';
@@ -150,6 +151,68 @@ function PasswordReset({ email }) {
   );
 }
 
+// Delete my account (students only). Shows what will be lost and asks for a typed DELETE.
+function DeleteAccount() {
+  const { t } = useI18n();
+  const logout = useLogout();
+  const [wallet, setWallet] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!open || wallet) return;
+    api.get('/api/wallet').then((res) => setWallet(res.data.wallet || { inr: 0, points: 0 })).catch(() => setWallet({ inr: 0, points: 0 }));
+  }, [open, wallet]);
+
+  const remove = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try {
+      await api.post('/api/me/delete', { confirm: typed.trim() });
+      await logout();
+    } catch (err) {
+      setError(apiErrorMessage(err, tk('Could not delete your account. Please try again.')));
+      setBusy(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <div>
+        <p className="text-sm text-gray-600 mb-3">{t('Permanently delete your account, your recycling history and your campus wallet.')}</p>
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-red-600 border border-red-200 hover:bg-red-50">
+          <Trash2 size={16} /> {t('Delete my account')}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={remove} className="space-y-3">
+      <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 space-y-1">
+        <p className="font-bold">{t('This cannot be undone.')}</p>
+        {wallet
+          ? <p>{t('You will lose {inr} in your campus wallet and {points} Eco-Points. There are no withdrawals, so spend them first if you can.', { inr: formatInr(wallet.inr), points: formatCount(wallet.points) })}</p>
+          : <p className="inline-flex items-center gap-1"><Loader2 size={14} className="animate-spin" /> {t('Checking your balance…')}</p>}
+        <p>{t('Your profile, badges and league points are removed. Items you recycled and payments made at counters stay in campus records, without your name.')}</p>
+        <p>{t('Your points will no longer count towards your department and hostel totals.')}</p>
+      </div>
+      <label htmlFor="delete-confirm" className="block text-sm font-semibold text-gray-700">{t('Type DELETE to confirm.')}</label>
+      <input id="delete-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className={input} disabled={busy} />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={busy || typed.trim() !== 'DELETE'} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
+          {busy ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />} {t('Delete my account')}
+        </button>
+        <button type="button" onClick={() => { setOpen(false); setTyped(''); setError(null); }} disabled={busy} className="px-4 py-2.5 rounded-xl font-semibold border border-gray-300 text-gray-700 hover:bg-gray-50">
+          {t('Cancel')}
+        </button>
+      </div>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+    </form>
+  );
+}
+
 function ProfileTab() {
   const { user, profile } = useAuth();
   const { t } = useI18n();
@@ -171,6 +234,11 @@ function ProfileTab() {
       {role === 'user' && (
         <Card icon={Users} title={t('Campus team')}>
           <TeamForm key={`${profile?.department}|${profile?.hostel}`} />
+        </Card>
+      )}
+      {role === 'user' && (
+        <Card icon={Trash2} title={t('Delete account')}>
+          <DeleteAccount />
         </Card>
       )}
     </div>

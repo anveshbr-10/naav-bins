@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SQL_DIR = path.join(__dirname, '..', '..', 'supabase');
-const SCRIPTS = ['schema.sql', '002_operations.sql', '003_vendors.sql', '004_wallet_cashback.sql'];
+const SCRIPTS = ['schema.sql', '002_operations.sql', '003_vendors.sql', '004_wallet_cashback.sql', '005_account_deletion.sql'];
 
 // What Supabase provides and the scripts expect: the auth schema/users table and the API roles.
 const SUPABASE_STUBS = `

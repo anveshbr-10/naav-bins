@@ -91,6 +91,7 @@ const REFUND_ERRORS = Object.freeze({
     not_found: reject(404, 'No payment with this code.'),
     not_completed: reject(409, 'Only a completed payment can be refunded, once.'),
     too_old: reject(409, 'Payments can only be refunded within {n} days.', { n: REFUND_WINDOW_DAYS }),
+    user_deleted: reject(409, 'This student has deleted their account, so the money cannot be returned to a wallet.'),
 });
 function refundError(result) {
     if (result === 'ok') return null;

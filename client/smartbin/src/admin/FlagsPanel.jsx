@@ -77,6 +77,7 @@ export default function FlagsPanel({ onChanged }) {
                       {t(info.title)} <Pill className={sev.cls}>{t(sev.label)}</Pill>
                       {f.resolution && <Pill className="bg-slate-100 text-slate-600 border-slate-200">{f.resolution === 'confirmed' ? t('Confirmed') : t('Dismissed')}</Pill>}
                       {f.userBlocked && <Pill className="bg-red-50 text-red-700 border-red-200">{t('Blocked')}</Pill>}
+                      {f.userDeleted && <Pill className="bg-slate-100 text-slate-600 border-slate-200">{t('Account deleted')}</Pill>}
                     </p>
                     <p className="text-xs text-slate-500">{t(info.hint)} {detailsText(f, t)}</p>
                     <p className="text-xs text-slate-500 truncate">

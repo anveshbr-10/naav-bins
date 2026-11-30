@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   ShieldCheck, RefreshCw, Gauge, Trash2, Percent, ShieldAlert, Landmark, Users, Leaf, Store,
-  LayoutDashboard, Boxes, Coins, Wallet,
+  LayoutDashboard, Boxes, Coins, Wallet, UserX,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../layout';
@@ -16,6 +16,7 @@ import UsersPanel from './UsersPanel';
 import RewardsPanel from './RewardsPanel';
 import VendorsPanel from './VendorsPanel';
 import PaymentsPanel from './PaymentsPanel';
+import DeletedPanel from './DeletedPanel';
 
 const TABS = [
   { id: 'overview', label: tk('Overview'), icon: LayoutDashboard },
@@ -25,6 +26,7 @@ const TABS = [
   { id: 'vendors', label: tk('Vendors'), icon: Store },
   { id: 'payments', label: tk('Payments'), icon: Landmark },
   { id: 'rewards', label: tk('Rewards'), icon: Coins },
+  { id: 'deleted', label: tk('Deleted accounts'), icon: UserX },
 ];
 
 // Operations console: what a campus or municipality runs the fleet from.
@@ -117,6 +119,7 @@ export default function AdminConsole() {
         {tab === 'vendors' && <VendorsPanel days={days} />}
         {tab === 'payments' && <PaymentsPanel />}
         {tab === 'rewards' && <RewardsPanel />}
+        {tab === 'deleted' && <DeletedPanel />}
       </div>
     </AppShell>
   );

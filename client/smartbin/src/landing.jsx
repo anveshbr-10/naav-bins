@@ -12,7 +12,7 @@ import { STREAMS } from './waste';
 const STEPS = [
   { icon: ScanQrCode, title: tk('Scan the bin'), text: tk('Stand at a {brand} bin and scan its QR code (or the live code on its screen) to start a session.') },
   { icon: Sparkles, title: tk('Show & sort'), text: tk('Show the item to your camera. The AI identifies the material and tells you which bin it belongs in.') },
-  { icon: Gift, title: tk('Earn campus credits'), text: tk('Points land instantly. Spend them at the canteen, stationery store or print centre — or withdraw to UPI.') },
+  { icon: Gift, title: tk('Earn campus credits'), text: tk('Most points land instantly and the rest unlock as a bonus. Redeem them into ₹ and pay at the canteen, stationery store or print centre.') },
 ];
 
 const FEATURES = [

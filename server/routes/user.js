@@ -52,6 +52,23 @@ module.exports = function userRoutes(ctx) {
         res.json({ status: 'ok', profile: pick(data, PROFILE_FIELDS) });
     });
 
+    // Delete my account (students only; staff and admin accounts are managed by admins).
+    // Open payment codes are cancelled first so a counter cannot confirm one afterwards. Deleting
+    // the auth user cascades to the profile and its logs and ledgers; completed counter payments
+    // stay for vendor settlement (005_account_deletion.sql). Any wallet balance is forfeited,
+    // which the app shows before asking for the typed confirmation.
+    app.post('/api/me/delete', verifyToken, loadProfile, limiters.write, async (req, res) => {
+        if (req.profile.role !== 'user') return fail(res, 403, 'Staff and admin accounts can only be removed by an admin.');
+        if (str((req.body || {}).confirm) !== 'DELETE') return fail(res, 400, 'Type DELETE to confirm.');
+        const { error: cancelError } = await supabase.from('vendor_payments')
+            .update({ status: 'Cancelled' }).eq('user_id', req.user.id).eq('status', 'Pending');
+        if (cancelError) throw cancelError;
+        const { error } = await supabase.auth.admin.deleteUser(req.user.id);
+        if (error) throw error;
+        caches.leagues.clear();
+        res.json({ status: 'ok' });
+    });
+
     // Dashboard: balances, recent activity, impact, streak, badges, weekly challenges, rank.
     app.get('/api/dashboard', verifyToken, loadProfile, async (req, res) => {
         const now = Date.now();

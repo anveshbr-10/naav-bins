@@ -276,6 +276,71 @@ test('create payment: works even if the points column has no default', async () 
     }
 });
 
+// ---------------- account deletion (005) ----------------
+
+test('delete account: removes the profile and ledgers but keeps completed counter payments', async () => {
+    const u = await student({ inr: 100 });
+    const code = await paidPayment(u, 25);
+    await db.query(`delete from auth.users where id = $1`, [u]);
+    assert.equal(await profile(u), undefined);
+    assert.equal((await one(`select count(*)::int as n from public.wallet_ledger where user_id = $1`, [u])).n, 0);
+    const p = await payment(code);
+    assert.equal(p.status, 'Completed');
+    assert.equal(p.amount_inr, 25);
+    assert.equal(p.user_id, null);
+});
+
+test('delete account: deposits are kept for bin statistics, without the student', async () => {
+    const u = await student();
+    const { id } = await one(
+        `insert into public.waste_logs (user_id, bin_id, waste_type, points, image_hash, gps_distance_m)
+         values ($1, 'bin-anon', 'Plastic', 10, 'abcdef0123456789', 12) returning id`, [u]);
+    await db.query(`delete from auth.users where id = $1`, [u]);
+    const log = await one(`select * from public.waste_logs where id = $1`, [id]);
+    assert.equal(log.bin_id, 'bin-anon');
+    assert.equal(log.points, 10);
+    assert.equal(log.user_id, null);
+    assert.equal(log.image_hash, null);
+    assert.equal(log.gps_distance_m, null);
+});
+
+test('delete account: a security record keeps the email, final balances and fraud flags', async () => {
+    const u = await student({ points: 40, inr: 15 });
+    await db.query(`insert into public.waste_logs (user_id, bin_id, waste_type, points) values ($1, 'bin-sec', 'Metal', 5)`, [u]);
+    const { id: flagId } = await one(`insert into public.fraud_flags (user_id, kind, severity) values ($1, 'geofence', 'high') returning id`, [u]);
+    const { email } = await one(`select email from public.user_profiles where id = $1`, [u]);
+    await db.query(`delete from auth.users where id = $1`, [u]);
+    const rec = await one(`select * from public.deleted_accounts where id = $1`, [u]);
+    assert.equal(rec.email, email);
+    assert.equal(rec.eco_points, 40);
+    assert.equal(rec.wallet_inr, 15);
+    assert.equal(rec.items, 1);
+    assert.equal(rec.flag_count, 1);
+    const flag = await one(`select user_id, deleted_account_id from public.fraud_flags where id = $1`, [flagId]);
+    assert.equal(flag.user_id, null);
+    assert.equal(flag.deleted_account_id, u);
+});
+
+test('delete account: records past their retention date are purged with their flags', async () => {
+    const u = await student();
+    const { id: flagId } = await one(`insert into public.fraud_flags (user_id, kind) values ($1, 'daily_cap') returning id`, [u]);
+    await db.query(`delete from auth.users where id = $1`, [u]);
+    await db.query(`update public.deleted_accounts set purge_after = now() - interval '1 day' where id = $1`, [u]);
+    assert.ok((await call('naav_purge_deleted_accounts', [])) >= 1);
+    assert.equal(await one(`select id from public.deleted_accounts where id = $1`, [u]), undefined);
+    assert.equal(await one(`select id from public.fraud_flags where id = $1`, [flagId]), undefined);
+});
+
+test('delete account: a payment of a deleted student cannot be refunded', async () => {
+    // An earlier test re-runs 004, which redefines the refund function; 005 restores the guard.
+    await db.exec(fs.readFileSync(path.join(__dirname, '..', '..', 'supabase', '005_account_deletion.sql'), 'utf8'));
+    const u = await student({ inr: 50 });
+    const code = await paidPayment(u, 10);
+    await db.query(`delete from auth.users where id = $1`, [u]);
+    assert.equal(await call('naav_refund_payment', [code, 'admin@campus.test', 'wrong item', 7]), 'user_deleted');
+    assert.equal((await payment(code)).status, 'Completed');
+});
+
 // Last: re-running 004 must work on an installed database and keep data.
 test('script: 004 can be run again without losing balances or payments', async () => {
     const u = await student({ inr: 100 });
@@ -285,4 +350,7 @@ test('script: 004 can be run again without losing balances or payments', async (
     assert.equal((await profile(u)).inr, 90);
     assert.equal((await payment(code)).status, 'Completed');
     assert.equal((await one(`select points_only from public.reward_program where id = 1`)).points_only, true);
+    // 004 redefines the refund function; 005 must be re-run after it to restore the deleted-student guard.
+    await db.exec(fs.readFileSync(path.join(__dirname, '..', '..', 'supabase', '005_account_deletion.sql'), 'utf8'));
+    assert.equal((await payment(code)).status, 'Completed');
 });
