@@ -96,7 +96,8 @@ export default function Dashboard() {
   const { resolved: theme } = useTheme();
   const chart = theme === 'dark'
     ? { grid: '#24312c', axis: '#93a39d', tooltip: { background: '#141d1a', border: '1px solid #31423b', borderRadius: 12, color: '#e9f0ed' } }
-    : { grid: '#eef2f0', axis: '#66756f', tooltip: { background: '#ffffff', border: '1px solid #e8eeeb', borderRadius: 12, color: '#111a16' } };
+    : { grid: '#e4e9e6', axis: '#5b6b64', tooltip: { background: '#ffffff', border: '1px solid #e4e9e6', borderRadius: 12, color: '#0b1a13', boxShadow: '0 8px 24px -8px rgb(15 30 22 / .18)' } };
+  const lineColor = theme === 'dark' ? '#22c55e' : '#2f9e64';
   const goToLogin = useCallback(async () => { await signOut(); navigate('/login', { replace: true }); }, [signOut, navigate]);
 
   // Only an authentication failure logs the user out; network/server errors show a retry screen.
@@ -349,7 +350,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" stroke={chart.axis} tick={{ fill: chart.axis, fontSize: 12 }} interval={0} tickMargin={8} padding={{ left: 16, right: 16 }} />
               <YAxis allowDecimals={false} stroke={chart.axis} tick={{ fill: chart.axis, fontSize: 12 }} width={32} />
               <Tooltip contentStyle={chart.tooltip} labelStyle={{ color: chart.tooltip.color }} formatter={(value) => [t('{n} pts', { n: value }), t('Points')]} />
-              <Line type="monotone" dataKey="earnings" stroke="#16a34a" strokeWidth={3} dot={{ r: 4 }} />
+              <Line type="monotone" dataKey="earnings" stroke={lineColor} strokeWidth={3} dot={{ r: 4, fill: lineColor }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
           </div>

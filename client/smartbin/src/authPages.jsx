@@ -27,7 +27,7 @@ function readUrlError() {
 function AuthCard({ icon, title, children }) {
   const { t } = useI18n();
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-[#0d2a1a] p-4 sm:p-5 relative">
+    <div className="auth-surface min-h-dvh flex items-center justify-center bg-[#eef5f0] dark:bg-[#0d2a1a] p-4 sm:p-5 relative">
       <div className="absolute top-4 left-4"><BackButton tone="light" /></div>
       <div className="absolute top-4 right-4"><LanguageSwitcher tone="light" /></div>
       <motion.main variants={pageVariants} initial="initial" animate="animate" className="bg-card text-card-foreground w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8">

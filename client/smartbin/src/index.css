@@ -6,46 +6,55 @@
    Naav Bins design tokens
    ========================================================================== */
 :root {
-  /* Light theme: refreshed "sage paper" palette. Softer, slightly warm neutrals and a
-     deeper forest-emerald brand colour instead of the old flat grey + bright green. */
-  --page: #f5f7f4;
+  /* Light theme: "forest & mint". Deep forest green for primary actions and the phone nav bar,
+     a pale mint page, crisp white rounded cards, soft mint secondary buttons and light-to-deep green
+     progress bars. Every text/background pair here passes WCAG AA. */
+  --page: #eef5f0;
   --surface: #ffffff;
-  --surface-2: #edf2ee;
-  --surface-3: #e1e9e3;
-  --border: #e2e9e4;
-  --border-strong: #cbd7cf;
-  --text: #0f1d17;
-  --text-2: #2c3d35;
-  --text-3: #4b5d55;
-  --text-muted: #627169;
-  --focus: #137a4b;
-  --brand: #137a4b;
-  --brand-strong: #0f6640;
-  --brand-soft: #e3f1e8;
-  --brand-text: #0f6640;
+  --surface-2: #e5f0e9;
+  --surface-3: #d8e8de;
+  --border: #dde9e2;
+  --border-strong: #c3d6cb;
+  --text: #0b2219;
+  --text-2: #1f3a2e;
+  --text-3: #3d5449;
+  --text-muted: #566a60;
+  --text-faint: #66786f;
+  --focus: #1a6b4c;
+  --brand: #0f3d2e;          /* deep forest: primary buttons, white text 12:1 */
+  --brand-strong: #0a2c21;
+  --brand-mid: #1f6b4f;      /* second stop of forest gradients */
+  --brand-soft: #dff3e7;     /* mint: secondary buttons, tinted chips */
+  --brand-soft-2: #cdeedb;
+  --brand-text: #1a6b4c;     /* green text on white 6.5:1 */
+  --brand-border: #b5dec6;
+  --mint-bright: #86efac;   /* active items on the dark phone bar */
+  --progress: linear-gradient(90deg, #6ee7a0 0%, #1f8a5b 100%);
+  --card-shadow: 0 1px 2px rgb(11 34 25 / 0.04), 0 6px 18px -6px rgb(11 34 25 / 0.10);
+  --card-shadow-lg: 0 2px 4px rgb(11 34 25 / 0.05), 0 16px 36px -10px rgb(11 34 25 / 0.18);
   color-scheme: light;
 
   /* shadcn/ui tokens (HSL channels) */
-  --radius: 0.75rem;
-  --sh-background: 105 14% 96%;
-  --sh-foreground: 154 32% 9%;
+  --radius: 0.875rem;
+  --sh-background: 140 30% 95%;
+  --sh-foreground: 155 51% 9%;
   --sh-card: 0 0% 100%;
-  --sh-card-foreground: 154 32% 9%;
+  --sh-card-foreground: 155 51% 9%;
   --sh-popover: 0 0% 100%;
-  --sh-popover-foreground: 154 32% 9%;
-  --sh-primary: 153 73% 28%;
+  --sh-popover-foreground: 155 51% 9%;
+  --sh-primary: 160 61% 15%;
   --sh-primary-foreground: 0 0% 100%;
-  --sh-secondary: 132 17% 94%;
-  --sh-secondary-foreground: 154 32% 12%;
-  --sh-muted: 132 17% 94%;
-  --sh-muted-foreground: 152 7% 41%;
-  --sh-accent: 140 29% 93%;
-  --sh-accent-foreground: 152 69% 19%;
+  --sh-secondary: 144 49% 91%;
+  --sh-secondary-foreground: 160 61% 15%;
+  --sh-muted: 142 25% 92%;
+  --sh-muted-foreground: 152 10% 38%;
+  --sh-accent: 144 49% 91%;
+  --sh-accent-foreground: 160 61% 15%;
   --sh-destructive: 0 72% 51%;
   --sh-destructive-foreground: 0 0% 100%;
-  --sh-border: 137 13% 90%;
-  --sh-input: 140 12% 84%;
-  --sh-ring: 153 73% 28%;
+  --sh-border: 145 22% 89%;
+  --sh-input: 145 18% 80%;
+  --sh-ring: 157 61% 26%;
 }
 
 html.dark {
@@ -129,28 +138,95 @@ html.dark {
 }
 
 /* ==========================================================================
-   Light theme refresh
-   Pages still use stock Tailwind grey/green utilities. In light mode they are
-   pointed at the palette above, the same way the dark theme remaps them below,
-   so the whole app picks up the new colours without touching every page.
+   Light theme
+   Pages use stock Tailwind grey/green/emerald utilities. In light mode they are
+   pointed at the palette above (the dark theme remaps them further below), so
+   every page follows the theme without per-page colour changes.
    ========================================================================== */
+/* Surfaces */
 html:not(.dark) .bg-gray-50, html:not(.dark) .bg-slate-50 { background-color: var(--page); }
 html:not(.dark) .bg-gray-100, html:not(.dark) .bg-slate-100 { background-color: var(--surface-2); }
 html:not(.dark) .bg-gray-200, html:not(.dark) .bg-slate-200 { background-color: var(--surface-3); }
 html:not(.dark) .hover\:bg-gray-50:hover, html:not(.dark) .hover\:bg-slate-50:hover { background-color: var(--surface-2); }
-html:not(.dark) .hover\:bg-gray-100:hover, html:not(.dark) .hover\:bg-slate-100:hover { background-color: var(--surface-3); }
+html:not(.dark) .hover\:bg-gray-100:hover, html:not(.dark) .hover\:bg-slate-100:hover,
+html:not(.dark) .hover\:bg-gray-200:hover, html:not(.dark) .hover\:bg-slate-200:hover { background-color: var(--surface-3); }
+
+/* White cards: soft layered shadow instead of a flat outline-only look */
+html:not(.dark) .bg-white.shadow-sm, html:not(.dark) .bg-white.shadow, html:not(.dark) .bg-card.shadow-sm { box-shadow: var(--card-shadow); }
+html:not(.dark) .bg-white.shadow-lg, html:not(.dark) .bg-white.shadow-xl, html:not(.dark) .bg-white.shadow-2xl { box-shadow: var(--card-shadow-lg); }
+
+/* Text: darker greys so secondary text keeps readable contrast on white */
 html:not(.dark) .text-gray-900, html:not(.dark) .text-slate-900,
 html:not(.dark) .text-gray-800, html:not(.dark) .text-slate-800 { color: var(--text); }
 html:not(.dark) .text-gray-700, html:not(.dark) .text-slate-700 { color: var(--text-2); }
 html:not(.dark) .text-gray-600, html:not(.dark) .text-slate-600 { color: var(--text-3); }
 html:not(.dark) .text-gray-500, html:not(.dark) .text-slate-500 { color: var(--text-muted); }
-html:not(.dark) .border-gray-100, html:not(.dark) .border-slate-100 { border-color: var(--border); }
-html:not(.dark) .border-gray-200, html:not(.dark) .border-slate-200 { border-color: var(--border-strong); }
-html:not(.dark) .bg-green-600 { background-color: var(--brand); }
-html:not(.dark) .bg-green-700, html:not(.dark) .hover\:bg-green-700:hover { background-color: var(--brand-strong); }
-html:not(.dark) .bg-green-50, html:not(.dark) .bg-green-100 { background-color: var(--brand-soft); }
-html:not(.dark) .text-green-600, html:not(.dark) .text-green-700,
-html:not(.dark) .hover\:text-green-700:hover { color: var(--brand-text); }
+html:not(.dark) .text-gray-400, html:not(.dark) .text-slate-400 { color: var(--text-faint); }
+
+/* Borders */
+html:not(.dark) .border-gray-100, html:not(.dark) .border-slate-100, html:not(.dark) .border-slate-50,
+html:not(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border); }
+html:not(.dark) .border-gray-200, html:not(.dark) .border-slate-200,
+html:not(.dark) .border-gray-300, html:not(.dark) .border-slate-300 { border-color: var(--border-strong); }
+
+/* Brand: green and emerald utilities all become the one emerald accent */
+html:not(.dark) .bg-green-600, html:not(.dark) .bg-emerald-600, html:not(.dark) .bg-emerald-500 { background-color: var(--brand); }
+html:not(.dark) .bg-green-700, html:not(.dark) .bg-emerald-700,
+html:not(.dark) .hover\:bg-green-700:hover, html:not(.dark) .hover\:bg-emerald-700:hover { background-color: var(--brand-strong); }
+html:not(.dark) .bg-green-50, html:not(.dark) .bg-emerald-50, html:not(.dark) .hover\:bg-green-50:hover { background-color: var(--brand-soft); }
+html:not(.dark) .bg-green-100, html:not(.dark) .bg-emerald-100, html:not(.dark) .hover\:bg-green-100:hover { background-color: var(--brand-soft-2); }
+html:not(.dark) .text-green-600, html:not(.dark) .text-green-700, html:not(.dark) .text-green-800,
+html:not(.dark) .text-emerald-600, html:not(.dark) .text-emerald-700, html:not(.dark) .text-emerald-800,
+html:not(.dark) .hover\:text-green-600:hover, html:not(.dark) .hover\:text-green-700:hover { color: var(--brand-text); }
+html:not(.dark) .border-green-200, html:not(.dark) .border-green-300, html:not(.dark) .border-emerald-100, html:not(.dark) .border-emerald-200 { border-color: var(--brand-border); }
+html:not(.dark) .border-green-600 { border-color: var(--brand); }
+html:not(.dark) .from-green-50 {
+  --tw-gradient-from: #dff3e7 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(223 243 231 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html:not(.dark) .to-white { --tw-gradient-to: var(--page) var(--tw-gradient-to-position); }
+html:not(.dark) .shadow-green-600\/20 { --tw-shadow-color: rgb(15 61 46 / .25); }
+
+/* Admin accents: indigo becomes the same emerald so the console matches the app */
+html:not(.dark) .bg-indigo-600 { background-color: var(--brand); }
+html:not(.dark) .hover\:bg-indigo-700:hover { background-color: var(--brand-strong); }
+html:not(.dark) .text-indigo-600, html:not(.dark) .text-indigo-700, html:not(.dark) .hover\:text-indigo-600:hover { color: var(--brand-text); }
+html:not(.dark) .ring-indigo-500 { --tw-ring-color: var(--brand); }
+html:not(.dark) .accent-indigo-600 { accent-color: var(--brand); }
+
+/* Forest gradients (Scan button, hero bands) instead of emerald-to-teal */
+html:not(.dark) .from-green-600, html:not(.dark) .from-emerald-500, html:not(.dark) .from-emerald-600 {
+  --tw-gradient-from: var(--brand) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(15 61 46 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html:not(.dark) .to-emerald-600, html:not(.dark) .to-teal-500, html:not(.dark) .to-green-800, html:not(.dark) .to-emerald-800 { --tw-gradient-to: var(--brand-mid) var(--tw-gradient-to-position); }
+
+/* Progress bars: light-to-deep green */
+html:not(.dark) [role="progressbar"] > .bg-green-600 { background: var(--progress); }
+
+/* Phone bottom bar: dark forest bar with light icons and a bright mint active state */
+html:not(.dark) nav.fixed.bottom-0 { background-color: rgb(15 61 46 / 0.96); border-top-color: transparent; }
+html:not(.dark) nav.fixed.bottom-0 .text-muted-foreground { color: rgb(255 255 255 / 0.7); }
+html:not(.dark) nav.fixed.bottom-0 .text-primary { color: var(--mint-bright); }
+html:not(.dark) nav.fixed.bottom-0 .bg-primary { background-color: var(--mint-bright); }
+html:not(.dark) nav.fixed.bottom-0 a.bg-primary { color: var(--brand); --tw-ring-color: var(--page); box-shadow: 0 10px 24px -8px rgb(15 61 46 / .5); }
+
+/* Sign-in pages: their header controls are drawn white for the dark background; on the light
+   mint background they switch to forest. (Content inside the card is not affected.) */
+html:not(.dark) .auth-surface > div > .text-white, html:not(.dark) .auth-surface > div > button.text-white,
+html:not(.dark) .auth-surface > div button.text-white, html:not(.dark) .auth-surface > a .text-white,
+html:not(.dark) .auth-surface > div > a .text-white { color: var(--brand); }
+html:not(.dark) .auth-surface .text-green-300 { color: var(--brand-text); }
+html:not(.dark) .auth-surface .hover\:bg-white\/10:hover { background-color: rgb(15 61 46 / .08); }
+
+/* Hover lift on cards gets the deeper shadow (declared after the card shadow so it wins). */
+html:not(.dark) .lift:hover { box-shadow: var(--card-shadow-lg); }
+
+/* Navbar and bottom bar: a hairline shadow so they float above the page */
+html:not(.dark) header.sticky, html:not(.dark) nav.fixed.bottom-0 { box-shadow: 0 1px 0 var(--border), 0 4px 16px -8px rgb(15 30 22 / .08); }
 
 /* Loading placeholders: a soft sheen that sweeps across the block. */
 .skeleton-shimmer { position: relative; overflow: hidden; }

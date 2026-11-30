@@ -414,6 +414,31 @@ const styles = `
     }
     .mobile-switch-btn:hover { background: #2e7d4f; color: #fff; }
   }
+  /* ── Light theme: forest & mint (matches the rest of the app). Dark mode keeps the rules above. ── */
+  html:not(.dark) .auth-page { background-color: #eef5f0; background-image: radial-gradient(ellipse at 15% 10%, #dff3e7 0%, transparent 55%), radial-gradient(ellipse at 85% 90%, #d8eedf 0%, transparent 55%); }
+  html:not(.dark) .auth-wrapper { box-shadow: 0 2px 6px rgb(11 34 25 / .05), 0 30px 70px -20px rgb(11 34 25 / .28); }
+  html:not(.dark) form h1 { color: #0b2219; }
+  html:not(.dark) .form-subtitle, html:not(.dark) .divider-row span, html:not(.dark) .wake-note { color: #566a60; }
+  html:not(.dark) .divider-line { background: #dde9e2; }
+  html:not(.dark) .social-links button { border-color: #cdeedb; color: #0f3d2e; background: #fff; }
+  html:not(.dark) .social-links button:hover:not(:disabled) { background: #0f3d2e; border-color: #0f3d2e; color: #fff; box-shadow: 0 6px 16px rgb(15 61 46 / .3); }
+  html:not(.dark) .auth-input { background: #eef5f0; color: #0b2219; }
+  html:not(.dark) .auth-input::placeholder { color: #66786f; }
+  html:not(.dark) .auth-input:focus { background: #fff; border-color: #1a6b4c; box-shadow: 0 0 0 3px rgb(26 107 76 / .15); }
+  html:not(.dark) .forgot-link { color: #1a6b4c; }
+  html:not(.dark) .forgot-link:hover { color: #0f3d2e; }
+  html:not(.dark) .auth-btn { background: #0f3d2e; box-shadow: 0 8px 22px -6px rgb(15 61 46 / .45); }
+  html:not(.dark) .auth-btn:hover:not(:disabled) { background: #0a2c21; box-shadow: 0 12px 28px -6px rgb(15 61 46 / .5); }
+  html:not(.dark) .slide-panel { background: linear-gradient(150deg, #0a2c21 0%, #0f3d2e 50%, #1f6b4f 100%); }
+  html:not(.dark) .slide-panel::before { background: radial-gradient(ellipse at 85% 15%, rgb(255 255 255 / .08) 0%, transparent 55%), radial-gradient(ellipse at 15% 85%, rgb(60 191 99 / .18) 0%, transparent 60%); }
+  html:not(.dark) .panel-icon { background: rgb(223 243 231 / .14); border-color: rgb(223 243 231 / .4); }
+  html:not(.dark) .transparent-btn { border-color: #fff; color: #fff; }
+  html:not(.dark) .transparent-btn:hover { background: #dff3e7; border-color: #dff3e7; color: #0f3d2e; }
+  html:not(.dark) .form-note.success { background: #dff3e7; color: #0f3d2e; }
+  html:not(.dark) .mobile-switch p { color: #566a60; }
+  html:not(.dark) .mobile-switch-btn { border-color: #0f3d2e; color: #0f3d2e; }
+  html:not(.dark) .mobile-switch-btn:hover { background: #0f3d2e; color: #fff; }
+
 `;
 
 // ─── Leaf SVG clipart ─────────────────────────────────────────────────────────
@@ -633,7 +658,7 @@ function Auth() {
   return (
     <>
       <style>{styles}</style>
-      <div className="auth-page">
+      <div className="auth-page auth-surface">
         <div style={{ position: 'absolute', top: 20, left: 12, zIndex: 20 }}><BackButton tone="light" /></div>
         <Link to="/" className="auth-home" aria-label={t('{brand} home', { brand: BRAND_NAME })}>
           <Logo size={34} tone="light" />

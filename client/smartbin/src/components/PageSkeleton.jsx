@@ -23,7 +23,7 @@ export function ContentSkeleton() {
 // Placeholder for the sign-in pages, which sit on the dark brand background.
 function AuthSkeleton() {
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-[#0d2a1a] p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-[#eef5f0] dark:bg-[#0d2a1a] p-4">
       <div className="bg-card w-full max-w-md rounded-3xl shadow-2xl p-8 space-y-4">
         <Skeleton className="h-8 w-32" />
         <Skeleton className="h-7 w-48" />

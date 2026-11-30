@@ -20,4 +20,4 @@ export default function useSignInTransition() {
 }
 
 // Placeholder rendered under the cover so nothing light flashes before it fades in.
-export const SIGN_IN_BACKDROP_CLASS = 'min-h-dvh bg-[#0d2a1a]';
+export const SIGN_IN_BACKDROP_CLASS = 'min-h-dvh bg-[#eef5f0] dark:bg-[#0d2a1a]';

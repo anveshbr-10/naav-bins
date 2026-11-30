@@ -24,7 +24,7 @@ export default function ThemeProvider({ children }) {
     root.classList.toggle('dark', resolved === 'dark');
     root.style.colorScheme = resolved;
     document.querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', resolved === 'dark' ? '#0c1311' : '#137a4b');
+      ?.setAttribute('content', resolved === 'dark' ? '#0c1311' : '#0f3d2e');
   }, [resolved]);
 
   // Theme changes cross-fade instead of snapping: the View Transitions API where supported,
