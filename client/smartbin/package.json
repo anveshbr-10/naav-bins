@@ -36,7 +36,7 @@
     "clsx": "^2.1.1",
     "html5-qrcode": "^2.3.8",
     "leaflet": "^1.9.4",
-    "lucide-react": "^0.554.0",
+    "lucide-react": "^1.83.0",
     "motion": "^14.14.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
